@@ -1,1 +1,166 @@
+# .gitignore do cnpjrfb (www/cnpjrfb)
+# Base: .gitignore.exemplo-proj do adianti-fork-template
+# https://github.com/bjverde/adianti-fork-template/blob/master/template/.gitignore.exemplo-proj
+# Tudo o que está aqui vem do montar-projeto (Adianti, FormDin5, vendor) e é
+# atualizado por ele. O que não está aqui é código do cnpjrfb e é preservado.
+# Ajustes do cnpjrfb estão marcados com "cnpjrfb:".
+
+# cnpjrfb: arquivo gerado localmente
 gera_class_path.php
+
+# Ignore all directories, and all sub-directories, and it's contents:
+# Ignore * all files in directories
+# Ignore **/ alll subdirectories
+# inicie com / para pegar o caminho sem isso será considerado recursivo
+
+# Agent files
+/.agents/
+/.agent/
+/.claude/
+/.antigravity/
+/.gemini/
+/AGENTS.md
+/CLAUDE.md
+
+# VsCode files
+/.vscode/
+
+# Eclipse files
+/.settings/
+/.vscode/
+/.project
+/.buildpath
+
+#Arquivos compactados
+*.zip
+*.tar.gz
+*.tar
+
+
+#Projeto em Adianti Fork template 8.4.0.1 com FormDin5 v5.9
+/app/config/communication.ini
+/app/config/framework_hashes.php
+/app/config/ldap.ini
+/app/config/log.ini
+/app/config/permission.ini
+/app/config/sample.ini
+/app/config/sample.php
+/app/config/unit_a.ini
+/app/config/unit_b.ini
+/app/config/unit_database.php
+
+/app/control/admin/
+#app/control/builder
+/app/control/start/
+/app/control/communication/
+/app/control/log/
+/app/control/public/PublicView.php
+/app/control/public/SystemConcurrentAccessView.php
+/app/control/CommonPage.class.php
+/app/control/MessageList.class.php
+/app/control/NotificationList.class.php
+/app/control/SearchBox.class.php
+/app/control/SearchInputBox.class.php
+!/app/control/WelcomeView.class.php
+
+/app/database/communication.db
+/app/database/communication.sql
+/app/database/communication-update.sql
+/app/database/log-update.sql
+/app/database/log.db
+/app/database/log.sql
+/app/database/permission-update.sql
+/app/database/permission.asta
+/app/database/permission.db
+/app/database/permission.sql
+/app/database/permission.xml
+/app/database/unit_a.db
+/app/database/unit_b.db
+
+/app/images
+
+/app/lib/barcode
+/app/lib/html
+/app/lib/include
+#/app/lib/menu/
+/app/lib/menu/ApplicationMenuEditorItemRenderer.php
+/app/lib/menu/ApplicationMenuEditorRenderer.php
+/app/lib/menu/AdiantiNavBarParser.php
+# cnpjrfb: o AdiantiMenuBuilder vem do framework (reconhece o adminbs5_v8)
+/app/lib/menu/AdiantiMenuBuilder.php
+/app/lib/pdf/
+/app/lib/reports/
+/app/lib/util/
+/app/lib/validator/
+/app/lib/widget/
+/app/lib/widget/builder/
+
+/app/model/admin/
+/app/model/communication
+/app/model/log
+# cnpjrfb: só a pasta dos grafos é versionada (com o .gitignore dela)
+/app/output/*
+!/app/output/grafos/
+/app/reports
+
+/app/resources/*
+
+/app/service/auth/
+/app/service/cli/
+/app/service/jobs/
+/app/service/log/
+/app/service/rest/
+/app/service/system/
+
+/app/templates/adminbs5/
+/app/templates/adminbs5_t/
+/app/templates/adminbs5_v3/
+/app/templates/adminbs5_v4/
+/app/templates/adminbs5_v5/
+/app/templates/adminbs5_v6/
+# cnpjrfb: o tema adminbs5_v8 vem do framework; o adminbs5_v7 não é mais usado
+/app/templates/adminbs5_v7/
+/app/templates/adminbs5_v8/
+/app/templates/theme3/
+/app/templates/theme3_v5/
+/app/templates/theme4/
+/app/templates/theme4_v5/
+/app/templates/theme-builder/
+/app/templates/theme_formdinv/
+/app/templates/theme3-adminlte3/
+/app/templates/mpdft_material/
+/app/templates/mpdft_theme_adianti/
+/app/templates/mpdft_theme_adianti_old/
+
+
+/app/view/*
+!/app/view/.htaccess
+
+/files/
+/lib/
+/rest/
+/tmp/*
+!/tmp/.htaccess
+/vendor/
+
+
+/.htaccess
+# cnpjrfb: composer.json e composer.lock vêm do framework, junto com o vendor/
+/composer.json
+/composer.lock
+/cmd.php
+/crontab.php
+/download.php
+/engine.php
+/index.php
+/init.php
+/LICENSE
+/htaccess-dist
+/menu-sem-acesso.xml
+/menu-dist.xml
+/menu-public.xml
+/mobile.php
+/rest-secure.php.dist
+/rest.php
+/rest.php.dist
+/soap.php.dist
