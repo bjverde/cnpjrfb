@@ -77,7 +77,12 @@ gera_class_path.php
 /app/database/unit_a.db
 /app/database/unit_b.db
 
-/app/images
+# cnpjrfb: as telas do cnpjrfb (usadas no README) continuam versionadas
+/app/images/*
+!/app/images/celular_*.png
+!/app/images/grafo.png
+!/app/images/tablet.png
+!/app/images/tela_*.png
 
 /app/lib/barcode
 /app/lib/html
@@ -104,6 +109,9 @@ gera_class_path.php
 /app/reports
 
 /app/resources/*
+# cnpjrfb: páginas usadas pelo cnpjrfb que não vêm do framework 8.7
+!/app/resources/ajuda.html
+!/app/resources/system_database_browser.html
 
 /app/service/auth/
 /app/service/cli/
