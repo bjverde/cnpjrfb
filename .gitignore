@@ -23,3 +23,5 @@
 /www/cnpjrfb/tmp/*
 !/www/cnpjrfb/tmp/.htaccess
 /www/cnpjrfb/tmp2/
+# Pasta temporária do montar-projeto
+/tmp/
