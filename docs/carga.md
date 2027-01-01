@@ -14,7 +14,7 @@ A carga completa tem cerca de 140 milhões de linhas e leva horas, dependendo do
     * PostgreSQL: veja [Carga no PostgreSQL](https://github.com/bjverde/CNPJ-full/blob/master/docs/postgresql.md).
 3. **Apontar o sistema web** para o banco carregado, no `.env` do CNPJ-full (lido pelo `www/cnpjrfb/app/config/maindatabase.php`) (veja [Instalação](instalacao.md#3-configurar-o-banco)).
 
-Para preparar o ambiente (Windows, Linux, WSL ou Docker) e testar antes com um banco pequeno, veja [Ambientes](https://github.com/bjverde/CNPJ-full/blob/master/docs/ambientes.md) no CNPJ-full.
+Para preparar o ambiente (Windows, Linux, WSL ou Docker) e testar antes com um banco pequeno, veja a [Instalação](https://github.com/bjverde/CNPJ-full/blob/master/docs/01-instalacao.md) e o [Teste do ambiente](https://github.com/bjverde/CNPJ-full/blob/master/docs/02-teste.md) no CNPJ-full.
 
 ## Chaves estrangeiras
 

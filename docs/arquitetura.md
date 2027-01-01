@@ -125,3 +125,6 @@ Pontos de atenção:
 | `maindatabase.php` lendo o `.env` da pasta do CNPJ-full (`ConfigCnpjFullPython`) | pronto |
 | Telas que usam a conexão `cnpj_full` passarem a usar `maindatabase` | **falta** |
 | Script `atualizar` (baixa, carrega, verifica e troca a base) | planejado |
+| Ambiente montado com um comando (`montar-projeto.sh` / `montar-projeto.ps1`): Adianti, FormDin 5, CNPJ-full, `.env` e validação | pronto |
+| cnpjrfb sem o código do Adianti versionado (baixado na versão do `montar-projeto.conf`) | pronto (Adianti 8.7.0.4) |
+| Docker com Python e PHP 8.6 para o CNPJ-full | planejado (em espera) |
