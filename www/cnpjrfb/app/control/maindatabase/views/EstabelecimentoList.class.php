@@ -237,8 +237,16 @@ class EstabelecimentoList extends TPage
         });
 
         $column_cnae_fiscal_principal->setTransformer(function($value, $object, $row){
+            // O FormDin5 (5.15 ou superior) reaproveita a transação aberta pela listagem e troca o
+            // fetch mode da conexão para FETCH_OBJ. Guarda e devolve o valor para o count() do Adianti.
+            $conn = TTransaction::get();
+            $fetchMode = $conn ? $conn->getAttribute(PDO::ATTR_DEFAULT_FETCH_MODE) : null;
             $controllerCnae = new CnaeController();
-            return $controllerCnae->getNameTransformerById( $value );;
+            $nome = $controllerCnae->getNameTransformerById( $value );
+            if ($conn) {
+                $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, $fetchMode);
+            }
+            return $nome;
         });
 
         $column_data_situacao_cadastral_transformed->setTransformer(function($value, $object, $row) 

@@ -109,7 +109,6 @@ class ConfigCnpjFullPython
             'pass' => $variaveis['CNPJ_DB_SENHA'],
             'type' => self::TIPOS[$tipo],
             'prep' => '1',
-            'slog' => 'SystemSqlLogService',
         );
         if( $tipo === 'sqlite' ){
             $config['name'] = self::getPathSqlite($variaveis['CNPJ_DB_ARQUIVO']);
