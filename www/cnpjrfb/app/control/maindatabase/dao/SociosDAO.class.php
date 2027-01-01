@@ -135,7 +135,7 @@ class SociosDAO
      * @param string $repositoryName - 02: nome de classe
      * @return array Adianti
      */
-    public function selectByTCriteria( TCriteria $criteria=null )
+    public function selectByTCriteria( ?TCriteria $criteria = null )
     {
         $result = $this->tpdo->selectByTCriteria($criteria,$this->repositoryName);
         return $result;
@@ -147,7 +147,7 @@ class SociosDAO
      * @param string $repositoryName - 02: nome de classe
      * @return array Adianti
      */
-    public function selectByTCriteriaCount( TCriteria $criteria=null )
+    public function selectByTCriteriaCount( ?TCriteria $criteria = null )
     {
         $result = $this->tpdo->selectByTCriteriaCount($criteria,$this->repositoryName);
         return $result;
