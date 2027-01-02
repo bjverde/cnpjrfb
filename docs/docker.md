@@ -150,14 +150,14 @@ A imagem já traz o Python 3.13 com tudo o que o [CNPJ-full](https://github.com/
 
 * O Debian 13 não deixa instalar pacotes com `pip` no Python do sistema (PEP 668). Por isso as bibliotecas ficam no ambiente virtual `/opt/cnpj-full-venv`.
 * Esse ambiente está no `PATH` do container e do Apache. Então `python3` e `pip` já são os do venv, sem precisar de `source .../activate`. É esse `python3` que a tela do grafo (`GeraGrafoController`) executa.
-* O código do CNPJ-full **não** vai dentro da imagem. Ele fica em `www/cnpjrfb/app/CNPJ-full` (ignorado pelo git), que chega ao container pelo volume `./www`. Os grafos gerados pela tela ficam em `www/cnpjrfb/app/output/grafos` (veja [Instalação](instalacao.md#4-grafo-de-relacionamentos-opcional)).
+* O código do CNPJ-full **não** vai dentro da imagem. Ele fica em `www/CNPJ-full` (ao lado de `www/cnpjrfb`, ignorado pelo git), que chega ao container pelo volume `./www`. Os grafos gerados pela tela ficam em `www/cnpjrfb/app/output/grafos` (veja [Instalação](instalacao.md#4-grafo-de-relacionamentos-opcional)).
 
 ### Baixar o CNPJ-full
 
 No host, na raiz do cnpjrfb:
 
 ```bash
-git clone https://github.com/bjverde/CNPJ-full.git www/cnpjrfb/app/CNPJ-full
+git clone https://github.com/bjverde/CNPJ-full.git www/CNPJ-full
 ```
 
 ### Conferir e testar dentro do container
@@ -168,14 +168,14 @@ docker-compose exec apache_php bash
 python3 --version                       # Python 3.13.x do /opt/cnpj-full-venv
 python3 -c "import pandas, networkx, dotenv; print('ok')"
 
-cd /var/www/html/cnpjrfb/app/CNPJ-full
+cd /var/www/html/CNPJ-full
 python3 -m pytest -q                    # testes do CNPJ-full com a amostra sintética
 ```
 
 ### Usar o CNPJ-full
 
 ```bash
-cd /var/www/html/cnpjrfb/app/CNPJ-full
+cd /var/www/html/CNPJ-full
 
 # download e carga (SQLite, CSV ou PostgreSQL)
 python3 cnpj_full/download.py

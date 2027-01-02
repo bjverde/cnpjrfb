@@ -27,7 +27,7 @@ flowchart TD
     C --> D["Copia para www/cnpjrfb:<br/>atualiza o que está no .gitignore,<br/>preserva o que é versionado"]
     D --> E["Confere www/cnpjrfb/lib/VERSION<br/>e acrescenta DATABASE_SCHEMA no init.php"]
     E --> F["Baixa o FormDin5 (última versão)"]
-    F --> G["Clona ou atualiza o CNPJ-full<br/>em www/cnpjrfb/app/CNPJ-full"]
+    F --> G["Clona ou atualiza o CNPJ-full<br/>em www/CNPJ-full"]
     G --> H["Cria o .env (se não existir)<br/>e o .htaccess da pasta"]
     H --> I["Validação final"]
 ```
@@ -223,13 +223,13 @@ adianti-starter (mesmas funções, mensagens e política de cópia), sem a parte
       com o valor do `montar-projeto.conf`, só se a linha ainda não existir.
 - [ ] `--updateFD5`: baixar a última versão do formDin5 para `www/cnpjrfb/app/lib/widget/FormDin5`
       (política Replace, como no starter).
-- [ ] `--cnpjfull`: clonar `https://github.com/bjverde/CNPJ-full.git` em `www/cnpjrfb/app/CNPJ-full`
+- [ ] `--cnpjfull`: clonar `https://github.com/bjverde/CNPJ-full.git` em `www/CNPJ-full`
       (exatamente esse nome) se a pasta não existir; se existir e for um clone, `git pull --ff-only`.
       Nunca apagar a pasta (lá ficam o `.env` e `dados/`).
-- [ ] Criar `www/cnpjrfb/app/CNPJ-full/.env` a partir do `.env.example` só se não existir. A cópia do
+- [ ] Criar `www/CNPJ-full/.env` a partir do `.env.example` só se não existir. A cópia do
       exemplo já aponta para o banco de teste (`dados/teste/cnpj_teste.db`), que tem as mesmas tabelas
       dos models do cnpjrfb.
-- [ ] Garantir `www/cnpjrfb/app/CNPJ-full/.htaccess` com `Require all denied` e a pasta
+- [ ] Garantir `www/CNPJ-full/.htaccess` com `Require all denied` e a pasta
       `www/cnpjrfb/app/output/grafos` com permissão de escrita para o servidor web.
 - [ ] Verificar se há Python 3.13 ou superior e as bibliotecas do `requirements.txt` do CNPJ-full;
       se faltar algo, mostrar o comando para instalar (o script não cria venv nesta fase).
@@ -260,7 +260,7 @@ Versão PowerShell do `montar-projeto.sh`, com as mesmas opções e o mesmo resu
       parâmetro o script não faz nada e mostra a ajuda.
 - [ ] Mesmas etapas da Issue 3: ler o `montar-projeto.conf`, baixar o framework na versão fixa,
       conferir o `lib\VERSION`, acrescentar o `DATABASE_SCHEMA` no `init.php`, baixar o FormDin5,
-      clonar ou atualizar o CNPJ-full em `www\cnpjrfb\app\CNPJ-full` (respeitando o nome exato
+      clonar ou atualizar o CNPJ-full em `www\CNPJ-full` (respeitando o nome exato
       `CNPJ-full`), criar o `.env` e o `.htaccess`, verificar o Python.
 - [ ] Gravar os arquivos que o script cria ou altera (`.env`, linha do `init.php`, `.htaccess`) em
       UTF-8 sem BOM e LF, para funcionarem também em Linux.
@@ -309,7 +309,7 @@ Além de montar os arquivos, o script deve deixar o sistema com dados para testa
 do CNPJ-full (dados fictícios).
 
 ## Tarefas
-- [ ] SQLite (padrão): validar que `www/cnpjrfb/app/CNPJ-full/dados/teste/cnpj_teste.db` existe e que
+- [ ] SQLite (padrão): validar que `www/CNPJ-full/dados/teste/cnpj_teste.db` existe e que
       o `.env` aponta para ele.
 - [ ] Em espera (Docker): gerar os ZIPs de teste e carregar no PostgreSQL com
       `cnpj_full/carga.py <zips> postgres --dir`.
@@ -335,12 +335,12 @@ resumo verde/vermelho e código de saída diferente de zero em caso de falha.
 ## Tarefas
 - [ ] `www/cnpjrfb/lib/VERSION` igual a `ADIANTI_VERSAO`.
 - [ ] Linha do `DATABASE_SCHEMA` presente uma única vez no `init.php`.
-- [ ] CNPJ-full presente em `www/cnpjrfb/app/CNPJ-full`, com `.env` e `.htaccess`.
+- [ ] CNPJ-full presente em `www/CNPJ-full`, com `.env` e `.htaccess`.
 - [ ] Python 3.13 ou superior e importação das bibliotecas do `requirements.txt`.
 - [ ] Gerar o grafo de um CNPJ do banco de teste (`consulta.py cnpj 10000001000190 ...`) e conferir
       o `grafo.html` em `app/output/grafos`.
 - [ ] Opcional, com a URL do sistema informada: página inicial com HTTP 200 e
-      `app/CNPJ-full/.env` com HTTP 403.
+      `CNPJ-full/.env` (ao lado do sistema) com HTTP 403 ou 404.
 - [ ] Em espera (Docker): estado dos containers e testes dentro do container.
 
 ## Critérios de aceite

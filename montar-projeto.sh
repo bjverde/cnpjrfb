@@ -27,7 +27,8 @@ URL_SISTEMA=""
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$SCRIPT_DIR"
 WEB_DIR="$PROJECT_ROOT/www/cnpjrfb"
-CNPJFULL_DIR="$WEB_DIR/app/CNPJ-full"
+CNPJFULL_DIR="$PROJECT_ROOT/www/CNPJ-full"
+OLD_CNPJFULL_DIR="$WEB_DIR/app/CNPJ-full"
 GRAFOS_DIR="$WEB_DIR/app/output/grafos"
 TMP_DIR="$PROJECT_ROOT/tmp"
 CONF_FILE="$PROJECT_ROOT/montar-projeto.conf"
@@ -62,11 +63,11 @@ Opções:
                                ADIANTI_VERSAO (montar-projeto.conf) para www/cnpjrfb
       --updateFD5, --update-fd5
                                Baixa a última versão do FormDin5
-      --cnpjfull, --cnpj-full  Clona ou atualiza o CNPJ-full em www/cnpjrfb/app/CNPJ-full,
+      --cnpjfull, --cnpj-full  Clona ou atualiza o CNPJ-full em www/CNPJ-full,
                                cria o .env e o .htaccess
       --tudo                   Tudo acima (--adianti --updateFD5 --cnpjfull)
       --url <url>              Opcional: URL do sistema (ex.: http://localhost/cnpjrfb)
-                               para conferir HTTP 200 e o .env bloqueado (403)
+                               para conferir HTTP 200 e o .env bloqueado (403 ou 404)
   -h, --help                   Exibe esta ajuda
 EOF
 }
@@ -516,6 +517,24 @@ step_formdin5() {
 step_cnpjfull() {
     local modo_efetivo="$1"
 
+    # Migração do caminho antigo (www/cnpjrfb/app/CNPJ-full -> www/CNPJ-full)
+    if [[ -d "$OLD_CNPJFULL_DIR" && ! -d "$CNPJFULL_DIR" ]]; then
+        write_yellow "   🔄 Migrando CNPJ-full de '$OLD_CNPJFULL_DIR' para '$CNPJFULL_DIR'..."
+        mv "$OLD_CNPJFULL_DIR" "$CNPJFULL_DIR"
+        write_green "   ✅ CNPJ-full movido com .env e dados preservados."
+        if [[ -f "$CNPJFULL_DIR/.env" ]]; then
+            local env_db_migrado
+            env_db_migrado="$(read_env_value "$CNPJFULL_DIR/.env" "CNPJ_DB_ARQUIVO")"
+            if [[ "$env_db_migrado" == ../* || "$env_db_migrado" == ..\\* ]]; then
+                write_yellow "   ⚠️  CNPJ_DB_ARQUIVO='$env_db_migrado' no .env é um caminho relativo que começa com ../."
+                write_yellow "      Revise-o em '$CNPJFULL_DIR/.env' (ex.: ../cnpjrfb/app/database/cnpjrfb.db)."
+            fi
+        fi
+    elif [[ -d "$OLD_CNPJFULL_DIR" && -d "$CNPJFULL_DIR" ]]; then
+        write_yellow "   ⚠️  A pasta antiga '$OLD_CNPJFULL_DIR' e a nova '$CNPJFULL_DIR' existem."
+        write_yellow "      Nada foi movido nem apagado; o script usará a nova ('$CNPJFULL_DIR')."
+    fi
+
     if [[ -d "$CNPJFULL_DIR/.git" ]]; then
         if command -v git >/dev/null 2>&1; then
             write_cyan "   🔄 Atualizando o CNPJ-full (git pull --ff-only)..."
@@ -619,7 +638,7 @@ validate() {
     fi
 
     if [[ "$DO_CNPJFULL" == true ]]; then
-        [[ -f "$CNPJFULL_DIR/cnpj_full/consulta.py" ]] && check_ok "CNPJ-full em app/CNPJ-full" || check_fail "CNPJ-full não encontrado em '$CNPJFULL_DIR'"
+        [[ -f "$CNPJFULL_DIR/cnpj_full/consulta.py" ]] && check_ok "CNPJ-full em www/CNPJ-full" || check_fail "CNPJ-full não encontrado em '$CNPJFULL_DIR'"
         [[ -f "$CNPJFULL_DIR/.env" ]] && check_ok ".env do CNPJ-full" || check_fail ".env não encontrado em '$CNPJFULL_DIR'"
         [[ -f "$CNPJFULL_DIR/.htaccess" ]] && check_ok ".htaccess do CNPJ-full" || check_fail ".htaccess não encontrado em '$CNPJFULL_DIR'"
 
@@ -651,7 +670,7 @@ validate() {
                 fi
                 rm -rf "$saida_teste"
             else
-                check_fail "Faltam bibliotecas do CNPJ-full. Instale com: $python_cmd -m pip install -r www/cnpjrfb/app/CNPJ-full/requirements.txt"
+                check_fail "Faltam bibliotecas do CNPJ-full. Instale com: $python_cmd -m pip install -r www/CNPJ-full/requirements.txt"
             fi
         else
             check_fail "Python 3.13 ou superior não encontrado (python3 ou python no PATH)"
@@ -663,8 +682,19 @@ validate() {
             local code
             code="$(curl -s -o /dev/null -w '%{http_code}' "$URL_SISTEMA/" || true)"
             [[ "$code" == "200" ]] && check_ok "Sistema responde HTTP 200 em $URL_SISTEMA/" || check_fail "Sistema respondeu HTTP $code em $URL_SISTEMA/ (esperado: 200)"
-            code="$(curl -s -o /dev/null -w '%{http_code}' "$URL_SISTEMA/app/CNPJ-full/.env" || true)"
-            [[ "$code" == "403" ]] && check_ok ".env do CNPJ-full bloqueado (HTTP 403)" || check_fail ".env do CNPJ-full respondeu HTTP $code (esperado: 403)"
+            local base_pai url_env
+            if [[ "$URL_SISTEMA" == *"://"*"/"* ]]; then
+                base_pai="${URL_SISTEMA%/*}"
+                url_env="$base_pai/CNPJ-full/.env"
+            else
+                url_env="$URL_SISTEMA/CNPJ-full/.env"
+            fi
+            code="$(curl -s -o /dev/null -w '%{http_code}' "$url_env" || true)"
+            if [[ "$code" == "403" || "$code" == "404" ]]; then
+                check_ok ".env do CNPJ-full protegido (HTTP $code em $url_env)"
+            else
+                check_fail ".env do CNPJ-full respondeu HTTP $code em $url_env (esperado: 403 ou 404)"
+            fi
         else
             check_warn "curl não encontrado: validação da URL não feita"
         fi
@@ -706,7 +736,7 @@ if [[ "$UPDATE_FD5" == true ]]; then
     write_yellow "    • A pasta www/cnpjrfb/app/lib/widget/FormDin5/ será apagada e atualizada com a versão mais recente."
 fi
 if [[ "$DO_CNPJFULL" == true ]]; then
-    write_yellow "    • O CNPJ-full em www/cnpjrfb/app/CNPJ-full será clonado ou atualizado; o .env e os dados são mantidos."
+    write_yellow "    • O CNPJ-full em www/CNPJ-full será clonado ou atualizado; o .env e os dados são mantidos."
 fi
 echo ""
 write_yellow " 📁 Pasta Raiz                  : $PROJECT_ROOT"

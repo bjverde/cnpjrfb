@@ -52,7 +52,7 @@ Fluxo:
 
 ## Conexão única: o PHP lendo o `.env` do Python
 
-A conexão fica num lugar só: o arquivo `.env` na raiz do CNPJ-full (`app/CNPJ-full/.env`). O Python já lê esse arquivo, e o `app/config/maindatabase.php` lê o **mesmo** arquivo, para nunca haver duas cópias da senha do banco.
+A conexão fica num lugar só: o arquivo `.env` na raiz do CNPJ-full (`www/CNPJ-full/.env`, ou `../CNPJ-full/.env` a partir de `www/cnpjrfb`). O Python já lê esse arquivo, e o `app/config/maindatabase.php` lê o **mesmo** arquivo, para nunca haver duas cópias da senha do banco.
 
 ### Por que o PHP consegue ler
 
@@ -79,7 +79,7 @@ O `app/config/maindatabase.php` só tem uma linha, `return ConfigCnpjFullPython:
 
 ```php
 'cnpj_full' => [
-    'path' => 'app/CNPJ-full',   // relativo à pasta www/cnpjrfb, ou absoluto (ex.: D:/cnpj/CNPJ-full)
+    'path' => '../CNPJ-full',    // relativo à pasta www/cnpjrfb, ou absoluto (ex.: D:/cnpj/CNPJ-full)
     ...
 ],
 ```
@@ -87,7 +87,7 @@ O `app/config/maindatabase.php` só tem uma linha, `return ConfigCnpjFullPython:
 e lê o `.env` da raiz dessa pasta (`<path>/.env`), o mesmo arquivo que o Python usa. É o mesmo `path` que a tela do grafo usa para chamar o `consulta.py`, então **um único lugar** diz onde está o CNPJ-full e, com ele, a conexão com o banco.
 
 * **Sem `.env`**: o sistema mostra o erro (exceção do `ConfigCnpjFullPython::verificarEnv()`) com o caminho onde o arquivo era esperado. O `.env` é obrigatório.
-* **Usar o SQLite que vem no cnpjrfb**: no `.env`, `CNPJ_DB_TIPO=sqlite` e `CNPJ_DB_ARQUIVO=../database/cnpjrfb.db` (relativo a `app/CNPJ-full`).
+* **Usar o SQLite que vem no cnpjrfb**: no `.env`, `CNPJ_DB_TIPO=sqlite` e `CNPJ_DB_ARQUIVO=../cnpjrfb/app/database/cnpjrfb.db` (relativo à pasta do CNPJ-full, `www/CNPJ-full`).
 * **`CNPJ_DB_TIPO=postgres`** (ou `mysql`, `sqlserver`, `oracle`): usa `CNPJ_DB_HOST`, `CNPJ_DB_PORTA`, `CNPJ_DB_NOME`, `CNPJ_DB_USUARIO` e `CNPJ_DB_SENHA`. O tipo é convertido para o nome do Adianti (`postgres` → `pgsql`, `sqlserver` → `sqlsrv`).
 * **SQLite com `CNPJ_DB_ARQUIVO`**: caminho relativo à pasta do CNPJ-full (igual ao Python) ou absoluto. Sem `CNPJ_DB_TIPO`, vale `sqlite`. Tipo inválido ou SQLite sem `CNPJ_DB_ARQUIVO` também geram exceção.
 
@@ -121,7 +121,7 @@ Pontos de atenção:
 | Carga no PostgreSQL e no SQLite (`carga.py`) | pronto no CNPJ-full |
 | Carga em MariaDB, SQL Server e Oracle | planejado |
 | `consulta.py` lendo do PostgreSQL | **falta**: hoje o grafo só lê SQLite |
-| Tela do grafo chamando o CNPJ-full em `app/CNPJ-full` | pronto (configurado no `application.php`) |
+| Tela do grafo chamando o CNPJ-full em `www/CNPJ-full` (`../CNPJ-full`) | pronto (configurado no `application.php`) |
 | `maindatabase.php` lendo o `.env` da pasta do CNPJ-full (`ConfigCnpjFullPython`) | pronto |
 | Telas que usam a conexão `cnpj_full` passarem a usar `maindatabase` | **falta** |
 | Script `atualizar` (baixa, carrega, verifica e troca a base) | planejado |

@@ -42,7 +42,7 @@ Sem parâmetro, o script não faz nada e mostra a ajuda. Cada parte pode ser rod
 | --- | --- | --- |
 | `--adianti` | `-Adianti` | Baixa o [adianti-fork-framework](https://github.com/bjverde/adianti-fork-framework) na versão de `ADIANTI_VERSAO` do `montar-projeto.conf` para `www/cnpjrfb`, confere o `lib/VERSION` e acrescenta o `DATABASE_SCHEMA` no fim do `init.php`. |
 | `--updateFD5` | `-updateFD5` | Baixa a última versão do [FormDin 5](https://github.com/bjverde/formDin5) para `app/lib/widget/FormDin5`. |
-| `--cnpjfull` | `-CnpjFull` | Clona o [CNPJ-full](https://github.com/bjverde/CNPJ-full) em `app/CNPJ-full` (ou faz `git pull` se já existir), cria o `.env` a partir do `.env.example` e o `.htaccess` que bloqueia a pasta. |
+| `--cnpjfull` | `-CnpjFull` | Clona o [CNPJ-full](https://github.com/bjverde/CNPJ-full) em `www/CNPJ-full` (ou faz `git pull` se já existir; migra automaticamente de `www/cnpjrfb/app/CNPJ-full`), cria o `.env` a partir do `.env.example` e o `.htaccess` que bloqueia a pasta. |
 | `--tudo` | `-Tudo` | As três partes acima. |
 | `--modo auto\|clone\|zip` | `-Modo auto\|clone\|zip` | Como baixar: `clone` usa o Git, `zip` baixa os arquivos do GitHub; `auto` (padrão) usa o Git se ele estiver instalado. |
 | `--url <url>` | `-Url <url>` | Opcional: endereço do sistema (ex.: `http://localhost/cnpjrfb`) para conferir se a página inicial responde e se o `.env` do CNPJ-full está bloqueado. |
@@ -69,14 +69,14 @@ php -S localhost:8080
 
 ## 3. Configurar o banco
 
-A conexão vem do **`.env` do CNPJ-full**, o mesmo arquivo que o Python usa, para a configuração do banco ficar num lugar só. O `www/cnpjrfb/app/config/maindatabase.php` procura esse arquivo na pasta informada em `app/config/application.php` > `'cnpj_full'` > `'path'` (padrão `app/CNPJ-full`, relativo a `www/cnpjrfb`). Detalhes em [Arquitetura](arquitetura.md#conexão-única-o-php-lendo-o-env-do-python).
+A conexão vem do **`.env` do CNPJ-full**, o mesmo arquivo que o Python usa, para a configuração do banco ficar num lugar só. O `www/cnpjrfb/app/config/maindatabase.php` procura esse arquivo na pasta informada em `app/config/application.php` > `'cnpj_full'` > `'path'` (padrão `../CNPJ-full`, relativo a `www/cnpjrfb`). Detalhes em [Arquitetura](arquitetura.md#conexão-única-o-php-lendo-o-env-do-python).
 
 * **O `.env` é obrigatório.** Sem ele, as telas mostram o erro com o caminho onde o arquivo era esperado.
 * **Para usar o SQLite que já vem no projeto** (`app/database/cnpjrfb.db`), o `.env` precisa só de:
 
 ```ini
 CNPJ_DB_TIPO=sqlite
-CNPJ_DB_ARQUIVO=../database/cnpjrfb.db
+CNPJ_DB_ARQUIVO=../cnpjrfb/app/database/cnpjrfb.db
 ```
 
 * **Com outro banco**: crie o `.env` a partir do `.env.example` do CNPJ-full e preencha o bloco do banco. Exemplo para PostgreSQL:
@@ -122,17 +122,17 @@ Mais detalhes sobre os tipos de conexão estão no [quickstart do Adianti](https
 
 ## 4. Grafo de relacionamentos (opcional)
 
-O grafo é gerado pelo [CNPJ-full](https://github.com/bjverde/CNPJ-full), em Python. O código dele fica dentro do sistema web, na pasta `www/cnpjrfb/app/CNPJ-full`, que o git do cnpjrfb ignora. O nome tem que ser exatamente `CNPJ-full`, com maiúsculas, que é o nome que o `git clone` cria. No Linux, `cnpj-full` não funciona.
+O grafo é gerado pelo [CNPJ-full](https://github.com/bjverde/CNPJ-full), em Python. O código dele fica ao lado do sistema web, na pasta `www/CNPJ-full`, que o git do cnpjrfb ignora. O nome tem que ser exatamente `CNPJ-full`, com maiúsculas, que é o nome que o `git clone` cria. No Linux, `cnpj-full` não funciona.
 
-1. O `montar-projeto` (passo 2) já baixa o CNPJ-full nessa pasta. Para atualizar depois, rode `./montar-projeto.sh --cnpjfull` (ou `.\montar-projeto.ps1 -CnpjFull`), que faz `git pull` em `app/CNPJ-full`.
+1. O `montar-projeto` (passo 2) já baixa o CNPJ-full nessa pasta. Para atualizar depois, rode `./montar-projeto.sh --cnpjfull` (ou `.\montar-projeto.ps1 -CnpjFull`), que faz `git pull` em `www/CNPJ-full`.
 2. Instale o Python 3.13 e as bibliotecas do CNPJ-full, conforme a [Instalação do CNPJ-full](https://github.com/bjverde/CNPJ-full/blob/master/docs/01-instalacao.md). No Docker do cnpjrfb isso já vem pronto (veja [Docker](docker.md#-python-e-cnpj-full-no-container)).
-3. Informe ao CNPJ-full onde está o banco, no `.env` dele (`app/CNPJ-full/.env`, variável `CNPJ_DB_ARQUIVO`). Sem isso, ele usa o banco de teste que vem junto.
+3. Informe ao CNPJ-full onde está o banco, no `.env` dele (`www/CNPJ-full/.env`, variável `CNPJ_DB_ARQUIVO`). Sem isso, ele usa o banco de teste que vem junto.
 
 O comando que a tela executa é configurado na seção `cnpj_full` do `app/config/application.php`. Ele é versionado e vale igual no Docker, no Linux, no Windows e no Mac. Caminhos relativos são a partir da pasta `www/cnpjrfb`. O Python chamado é `python` no Windows e `python3` no Linux e no Mac; a versão é conferida pelo próprio CNPJ-full.
 
 | Chave | Padrão | O que é |
 |-------|--------|---------|
-| `path` | `app/CNPJ-full` | pasta do clone do CNPJ-full |
+| `path` | `../CNPJ-full` | pasta do clone do CNPJ-full (ao lado de `www/cnpjrfb`) |
 | `script` | `cnpj_full/consulta.py` | script de consulta, relativo à pasta do CNPJ-full |
 | `nivel` | `3` | profundidade do grafo (`--nivel`) |
 | `cache` | `1` | `1` reaproveita o grafo já gerado com a mesma carga do banco (`--cache`); `0` gera sempre |
@@ -140,7 +140,7 @@ O comando que a tela executa é configurado na seção `cnpj_full` do `app/confi
 
 A pasta `app/output/grafos` já vem no projeto, com o conteúdo ignorado pelo git. Ela é servida pelo Apache: a tela abre o `grafo.html` gerado num iframe e num link para nova aba.
 
-A pasta `app/CNPJ-full` recebe um `.htaccess` com `Require all denied`, criado pelo `montar-projeto` (ou na primeira vez que um grafo é gerado), para o Apache não servir o `.env` nem o banco. Se usar outro servidor web (nginx, por exemplo), bloqueie essa pasta na configuração dele.
+A pasta `www/CNPJ-full` recebe um `.htaccess` com `Require all denied`, criado pelo `montar-projeto` (ou na primeira vez que um grafo é gerado), para o Apache não servir o `.env` nem o banco. Se usar outro servidor web (nginx, por exemplo), bloqueie essa pasta na configuração dele.
 
 No Linux, o usuário do Apache precisa poder gravar na pasta dos grafos:
 

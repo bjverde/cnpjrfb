@@ -46,7 +46,7 @@ class GeraGrafoController
             $pathCnpjFull = self::getPathCnpjFull();
             if( !is_file($pathCnpjFull.DIRECTORY_SEPARATOR.self::getScript()) ){
                 $resultado[GeraGrafoController::INFO] = 'CNPJ-full não encontrado em '.$pathCnpjFull
-                    .'. Dentro da pasta app/, rode: git clone https://github.com/bjverde/CNPJ-full.git';
+                    .'. Na pasta www/ (ao lado de cnpjrfb/), rode: git clone https://github.com/bjverde/CNPJ-full.git';
                 return $resultado;
             }
             self::protegePasta($pathCnpjFull);

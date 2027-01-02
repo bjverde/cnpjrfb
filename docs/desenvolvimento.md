@@ -13,6 +13,7 @@ cnpjrfb/
 │   ├── modelo_banco/             scripts de criação do banco
 │   │   ├── mysql/ postgresql/ sqlite/ sqlserver/ oracle/
 ├── www/
+│   ├── CNPJ-full/                clone do CNPJ-full (baixado pelo montar-projeto, fora do Git)
 │   └── cnpjrfb/                  sistema web (Adianti Framework + FormDin 5)
 │       ├── index.php, engine.php, init.php, menu.xml
 │       ├── .gitignore            lista o que vem do framework (não versionado)
@@ -24,7 +25,6 @@ cnpjrfb/
 │       ├── app/model/maindatabase/  Active Records do Adianti, um por tabela
 │       ├── app/database/         cnpjrfb.db (demonstração)
 │       ├── app/resources/        ajuda.html (os outros modelos HTML vêm do framework)
-│       ├── app/CNPJ-full/        clone do CNPJ-full (baixado pelo montar-projeto, fora do Git)
 │       ├── lib/, app/lib/, app/templates/   Adianti Framework, tema e FormDin 5 (baixados pelo montar-projeto, fora do Git)
 │       └── vendor/               dependências do Composer (vêm do framework, fora do Git)
 ├── docker-compose.yml, debian13_apache_php85_pgsql.Dockerfile, config/

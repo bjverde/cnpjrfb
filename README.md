@@ -46,7 +46,7 @@ cd cnpjrfb
 .\montar-projeto.ps1 -Tudo
 ```
 
-Depois, instale as bibliotecas Python do CNPJ-full, se o script avisar que faltam (`python3 -m pip install -r www/cnpjrfb/app/CNPJ-full/requirements.txt`), e abra o sistema:
+Depois, instale as bibliotecas Python do CNPJ-full, se o script avisar que faltam (`python3 -m pip install -r www/CNPJ-full/requirements.txt`), e abra o sistema:
 
 ```bash
 cd www/cnpjrfb

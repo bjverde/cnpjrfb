@@ -1,4 +1,4 @@
-﻿# ──────────────────────────────────────────────────────────────────────────────
+# ──────────────────────────────────────────────────────────────────────────────
 # ATENÇÃO PARA IAs E DESENVOLVEDORES / CODING AGENTS & DEVELOPERS NOTE:
 #
 # CODIFICAÇÃO DO ARQUIVO: UTF-8 com BOM (UTF-8-SIG / UTF-8 with BOM) e fim de linha CRLF.
@@ -23,10 +23,10 @@
     -Adianti   : baixa o adianti-fork-framework na versão de ADIANTI_VERSAO (montar-projeto.conf)
                  para www\cnpjrfb e acrescenta o DATABASE_SCHEMA no fim do init.php.
     -updateFD5 : baixa a última versão do FormDin5.
-    -CnpjFull  : clona ou atualiza o CNPJ-full em www\cnpjrfb\app\CNPJ-full, cria o .env e o .htaccess.
+    -CnpjFull  : clona ou atualiza o CNPJ-full em www\CNPJ-full, cria o .env e o .htaccess.
     -Tudo      : tudo acima.
     -Url       : opcional, URL do sistema (ex.: http://localhost/cnpjrfb) para conferir
-                 HTTP 200 e o .env bloqueado (403).
+                 HTTP 200 e o .env bloqueado (403 ou 404).
 
 .EXAMPLE
     .\montar-projeto.ps1 -Tudo
@@ -69,7 +69,8 @@ if ($Tudo) {
 # ──────────────────────────────────────────────
 $ProjectRoot = $PSScriptRoot
 $WebDir = Join-Path -Path $ProjectRoot -ChildPath 'www\cnpjrfb'
-$CnpjFullDir = Join-Path -Path $WebDir -ChildPath 'app\CNPJ-full'
+$CnpjFullDir = Join-Path -Path $ProjectRoot -ChildPath 'www\CNPJ-full'
+$OldCnpjFullDir = Join-Path -Path $WebDir -ChildPath 'app\CNPJ-full'
 $GrafosDir = Join-Path -Path $WebDir -ChildPath 'app\output\grafos'
 $TmpDir = Join-Path -Path $ProjectRoot -ChildPath 'tmp'
 $ConfFile = Join-Path -Path $ProjectRoot -ChildPath 'montar-projeto.conf'
@@ -116,11 +117,11 @@ function Show-Help {
     Write-Host '   -Adianti                Baixa o adianti-fork-framework na versão de ADIANTI_VERSAO'
     Write-Host '                           (montar-projeto.conf) para www\cnpjrfb'
     Write-Host '   -updateFD5              Baixa a última versão do FormDin5'
-    Write-Host '   -CnpjFull               Clona ou atualiza o CNPJ-full em www\cnpjrfb\app\CNPJ-full,'
+    Write-Host '   -CnpjFull               Clona ou atualiza o CNPJ-full em www\CNPJ-full,'
     Write-Host '                           cria o .env e o .htaccess'
     Write-Host '   -Tudo                   Tudo acima (-Adianti -updateFD5 -CnpjFull)'
     Write-Host '   -Url <url>              Opcional: URL do sistema (ex.: http://localhost/cnpjrfb)'
-    Write-Host '                           para conferir HTTP 200 e o .env bloqueado (403)'
+    Write-Host '                           para conferir HTTP 200 e o .env bloqueado (403 ou 404)'
     Write-Host '   Get-Help .\montar-projeto.ps1   Ajuda completa'
 }
 
@@ -616,6 +617,24 @@ function Invoke-StepCnpjFull {
     $HasGit = [bool](Get-Command git -ErrorAction SilentlyContinue)
     $ZipUrl = 'https://github.com/bjverde/CNPJ-full/archive/HEAD.zip'
 
+    # Migração do caminho antigo (www\cnpjrfb\app\CNPJ-full -> www\CNPJ-full)
+    if ((Test-Path -LiteralPath $OldCnpjFullDir) -and -not (Test-Path -LiteralPath $CnpjFullDir)) {
+        Write-Yellow "   $IconSync Migrando CNPJ-full de '$OldCnpjFullDir' para '$CnpjFullDir'..."
+        Move-Item -LiteralPath $OldCnpjFullDir -Destination $CnpjFullDir
+        Write-Green "   $IconCheck CNPJ-full movido com .env e dados preservados."
+        $MigratedEnv = Join-Path -Path $CnpjFullDir -ChildPath '.env'
+        if ([System.IO.File]::Exists($MigratedEnv)) {
+            $EnvDbMigrado = Get-EnvValue -Path $MigratedEnv -Key 'CNPJ_DB_ARQUIVO'
+            if ($EnvDbMigrado.StartsWith('../') -or $EnvDbMigrado.StartsWith('..\')) {
+                Write-Yellow "   $IconWarn  CNPJ_DB_ARQUIVO='$EnvDbMigrado' no .env é um caminho relativo que começa com ../."
+                Write-Yellow "      Revise-o em '$MigratedEnv' (ex.: ../cnpjrfb/app/database/cnpjrfb.db)."
+            }
+        }
+    } elseif ((Test-Path -LiteralPath $OldCnpjFullDir) -and (Test-Path -LiteralPath $CnpjFullDir)) {
+        Write-Yellow "   $IconWarn  A pasta antiga '$OldCnpjFullDir' e a nova '$CnpjFullDir' existem."
+        Write-Yellow "      Nada foi movido nem apagado; o script usará a nova ('$CnpjFullDir')."
+    }
+
     if (Test-Path -LiteralPath (Join-Path -Path $CnpjFullDir -ChildPath '.git')) {
         if ($HasGit) {
             Write-Cyan "   $IconSync Atualizando o CNPJ-full (git pull --ff-only)..."
@@ -735,7 +754,7 @@ function Invoke-Validation {
     }
 
     if ($CnpjFull) {
-        if ([System.IO.File]::Exists((Join-Path -Path $CnpjFullDir -ChildPath 'cnpj_full\consulta.py'))) { Set-CheckOk 'CNPJ-full em app\CNPJ-full' } else { Set-CheckFail "CNPJ-full não encontrado em '$CnpjFullDir'" }
+        if ([System.IO.File]::Exists((Join-Path -Path $CnpjFullDir -ChildPath 'cnpj_full\consulta.py'))) { Set-CheckOk 'CNPJ-full em www\CNPJ-full' } else { Set-CheckFail "CNPJ-full não encontrado em '$CnpjFullDir'" }
         $EnvFile = Join-Path -Path $CnpjFullDir -ChildPath '.env'
         if ([System.IO.File]::Exists($EnvFile)) { Set-CheckOk '.env do CNPJ-full' } else { Set-CheckFail ".env não encontrado em '$CnpjFullDir'" }
         if ([System.IO.File]::Exists((Join-Path -Path $CnpjFullDir -ChildPath '.htaccess'))) { Set-CheckOk '.htaccess do CNPJ-full' } else { Set-CheckFail ".htaccess não encontrado em '$CnpjFullDir'" }
@@ -778,7 +797,7 @@ function Invoke-Validation {
                 }
                 Remove-PathQuietly -Path $SaidaTeste
             } else {
-                Set-CheckFail "Faltam bibliotecas do CNPJ-full. Instale com: $PythonCmd -m pip install -r www\cnpjrfb\app\CNPJ-full\requirements.txt"
+                Set-CheckFail "Faltam bibliotecas do CNPJ-full. Instale com: $PythonCmd -m pip install -r www\CNPJ-full\requirements.txt"
             }
         } else {
             Set-CheckFail 'Python 3.13 ou superior não encontrado (python, python3 ou py no PATH)'
@@ -789,8 +808,20 @@ function Invoke-Validation {
         $Base = $Url.TrimEnd('/')
         $Code = Get-HttpStatus -Address "$Base/"
         if ($Code -eq 200) { Set-CheckOk "Sistema responde HTTP 200 em $Base/" } else { Set-CheckFail "Sistema respondeu HTTP $Code em $Base/ (esperado: 200)" }
-        $Code = Get-HttpStatus -Address "$Base/app/CNPJ-full/.env"
-        if ($Code -eq 403) { Set-CheckOk '.env do CNPJ-full bloqueado (HTTP 403)' } else { Set-CheckFail ".env do CNPJ-full respondeu HTTP $Code (esperado: 403)" }
+        $SepIdx = $Base.IndexOf('://')
+        $LastSlash = $Base.LastIndexOf('/')
+        if ($SepIdx -ge 0 -and $LastSlash -gt ($SepIdx + 2)) {
+            $BasePai = $Base.Substring(0, $LastSlash)
+            $UrlEnv = "$BasePai/CNPJ-full/.env"
+        } else {
+            $UrlEnv = "$Base/CNPJ-full/.env"
+        }
+        $Code = Get-HttpStatus -Address $UrlEnv
+        if ($Code -eq 403 -or $Code -eq 404) {
+            Set-CheckOk ".env do CNPJ-full protegido (HTTP $Code em $UrlEnv)"
+        } else {
+            Set-CheckFail ".env do CNPJ-full respondeu HTTP $Code em $UrlEnv (esperado: 403 ou 404)"
+        }
     }
 }
 
@@ -841,7 +872,7 @@ if ($updateFD5) {
     Write-Yellow '    • A pasta www\cnpjrfb\app\lib\widget\FormDin5\ será apagada e atualizada com a versão mais recente.'
 }
 if ($CnpjFull) {
-    Write-Yellow '    • O CNPJ-full em www\cnpjrfb\app\CNPJ-full será clonado ou atualizado; o .env e os dados são mantidos.'
+    Write-Yellow '    • O CNPJ-full em www\CNPJ-full será clonado ou atualizado; o .env e os dados são mantidos.'
 }
 Write-Host ''
 Write-Yellow " $IconFolder Pasta Raiz                  : $ProjectRoot"
