@@ -46,9 +46,7 @@ class EmpresaList extends TPage
         $this->form->setFormTitle("Empresa");
         $this->limit = 20;
 
-        $cnpj_basico = new TEntry('cnpj_basico');
-        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
-        $cnpj_basico->forceUpperCase();
+        $cnpj_basico = Transforme::getCNPJBasico();
         $razao_social = new TEntry('razao_social');
         $natureza_juridica = new TDBCombo('natureza_juridica', 'maindatabase', 'natju', 'codigo', '{descricao}','descricao asc'  );
         $qualificacao_responsavel = new TDBCombo('qualificacao_responsavel', 'maindatabase', 'quals', 'codigo', '{descricao}','descricao asc'  );
@@ -57,12 +55,9 @@ class EmpresaList extends TPage
         $ente_federativo_responsavel = new TEntry('ente_federativo_responsavel');
 
 
-        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
-
         $natureza_juridica->enableSearch();
         $qualificacao_responsavel->enableSearch();
 
-        $cnpj_basico->setMaxLength(10);
         $razao_social->setMaxLength(1000);
         $ente_federativo_responsavel->setMaxLength(45);
         $porte_empresa->addItems(TipoPorteEmpresa::getList());

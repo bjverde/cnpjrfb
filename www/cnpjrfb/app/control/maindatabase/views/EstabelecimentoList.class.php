@@ -71,9 +71,7 @@ class EstabelecimentoList extends TPage
         $this->form->setFormTitle("Estabelecimento");
 
 
-        $cnpj_basico = new TEntry('cnpj_basico');
-        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
-        $cnpj_basico->forceUpperCase();
+        $cnpj_basico = Transforme::getCNPJBasico();
         $cnpj_ordem = new TEntry('cnpj_ordem');
         $cnpj_ordem->setMask('AAAA', TRUE);
         $cnpj_ordem->forceUpperCase();
@@ -126,7 +124,6 @@ class EstabelecimentoList extends TPage
         $data_situacao_cadastral->setDatabaseMask('yyyy-mm-dd');
         $data_inicio_atividade->setDatabaseMask('yyyy-mm-dd hh:ii');
 
-        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
         $cnpj_dv->placeholder = "DÍGITO VERIFICADOR DO NÚMERO DE INSCRIÇÃO NO CNPJ (DOIS ÚLTIMOS DÍGITOS DO CNPJ).";
         $cnpj_ordem->placeholder = "NÚMERO DO ESTABELECIMENTO DE INSCRIÇÃO NO CNPJ (DO NONO ATÉ O DÉCIMO SEGUNDO DÍGITO DO CNPJ).";
 
@@ -142,7 +139,6 @@ class EstabelecimentoList extends TPage
         $cnpj_ordem->setMaxLength(4);
         $telefone_2->setMaxLength(45);
         $telefone_1->setMaxLength(45);
-        $cnpj_basico->setMaxLength(10);
         $complemento->setMaxLength(100);
         $logradouro->setMaxLength(1000);
         $nome_fantasia->setMaxLength(1000);

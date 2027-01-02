@@ -47,9 +47,7 @@ class SimplesList extends TPage
         $this->form->setFormTitle("Empresa com Simples");
 
 
-        $cnpj_basico = new TEntry('cnpj_basico');
-        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
-        $cnpj_basico->forceUpperCase();
+        $cnpj_basico = Transforme::getCNPJBasico();
         $opcao_pelo_simples = new TRadioGroup('opcao_pelo_simples');
         $data_opcao_simples = new TDate('data_opcao_simples');
         $data_exclusao_simples = new TDate('data_exclusao_simples');
@@ -57,10 +55,6 @@ class SimplesList extends TPage
         $data_opcao_mei = new TDate('data_opcao_mei');
         $data_exclusao_mei = new TDate('data_exclusao_mei');
 
-
-        $cnpj_basico->setMaxLength(10);
-
-        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
 
         $opcao_mei->addItems(['S'=>'Sim','N'=>'Não']);
         $opcao_pelo_simples->addItems(['S'=>'Sim','N'=>'Não']);

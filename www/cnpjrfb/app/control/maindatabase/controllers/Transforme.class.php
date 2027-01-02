@@ -89,4 +89,21 @@ class Transforme
         }
         return $value;
     }
+
+    /**
+     * Retorna o campo de entrada padrão para CNPJ básico (numérico ou alfanumérico),
+     * com máscara AA.AAA.AAA (unmask = true), maiúsculas e maxLength ajustado para a máscara.
+     *
+     * @param string $name Nome do campo no formulário
+     * @return TEntry
+     */
+    public static function getCNPJBasico($name = 'cnpj_basico')
+    {
+        $cnpj_basico = new TEntry($name);
+        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
+        $cnpj_basico->forceUpperCase();
+        $cnpj_basico->setMaxLength(10); // 8 caracteres + 2 pontos da máscara
+        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS CARACTERES DO CNPJ).";
+        return $cnpj_basico;
+    }
 }

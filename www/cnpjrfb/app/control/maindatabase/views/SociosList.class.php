@@ -50,9 +50,7 @@ class SociosList extends TPage
         $this->form->setFormTitle("Sócio da Empresa");
         $this->limit = 20;
 
-        $cnpj_basico = new TEntry('cnpj_basico');
-        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
-        $cnpj_basico->forceUpperCase();
+        $cnpj_basico = Transforme::getCNPJBasico();
         $nome_socio_razao_social = new TEntry('nome_socio_razao_social');
         $tipo_cpf_cnpj_socio = new TCombo('tipo_cpf_cnpj_socio');
         $tipo_cpf_cnpj_socio->addItems(['F' => 'CPF', 'J' => 'CNPJ']);
@@ -75,13 +73,10 @@ class SociosList extends TPage
         $data_entrada_sociedade->setMask('dd/mm/yyyy');
         $data_entrada_sociedade->setDatabaseMask('yyyy-mm-dd');
 
-        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
-
         $pais->enableSearch();
         $qualificacao_socio->enableSearch();
         $qualificacao_representante_legal->enableSearch();
 
-        $cnpj_basico->setMaxLength(10);
         $cpf_cnpj_socio->setMaxLength(45);
         $cpf_cnpj_socio->forceUpperCase();
         $representante_legal->setMaxLength(45);
