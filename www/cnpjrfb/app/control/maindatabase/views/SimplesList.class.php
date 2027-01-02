@@ -44,7 +44,7 @@ class SimplesList extends TPage
         $this->form = new BootstrapFormBuilder(self::$formName);
 
         // define the form title
-        $this->form->setFormTitle("Empresa com simples");
+        $this->form->setFormTitle("Empresa com Simples");
 
 
         $cnpj_basico = new TEntry('cnpj_basico');
@@ -89,7 +89,7 @@ class SimplesList extends TPage
 
         $row1 = $this->form->addFields([new TLabel("CNPJ Básico:", null, '14px', null)],[$cnpj_basico]);
         $row2 = $this->form->addFields([new TLabel("Opção pelo Simples:", null, '14px', null)],[$opcao_pelo_simples]);
-        $row3 = $this->form->addFields([new TLabel("Data opção Simples:", null, '14px', null)],[$data_opcao_simples],[new TLabel("Data exclusão simples:", null, '14px', null)],[$data_exclusao_simples]);
+        $row3 = $this->form->addFields([new TLabel("Data opção Simples:", null, '14px', null)],[$data_opcao_simples],[new TLabel("Data exclusão Simples:", null, '14px', null)],[$data_exclusao_simples]);
         $row4 = $this->form->addFields([new TLabel("Opção MEI:", null, '14px', null)],[$opcao_mei]);
         $row5 = $this->form->addFields([new TLabel("Data opção MEI:", null, '14px', null)],[$data_opcao_mei],[new TLabel("Data exclusão MEI:", null, '14px', null)],[$data_exclusao_mei]);
 
@@ -122,8 +122,8 @@ class SimplesList extends TPage
             return Transforme::formatCnpjBasico($value);
         });
         $column_opcao_pelo_simples_transformed = new TDataGridColumn('opcao_pelo_simples', "Simples", 'left');
-        $column_data_opcao_simples_transformed = new TDataGridColumn('data_opcao_simples', "Data opção simples", 'left');
-        $column_data_exclusao_simples_transformed = new TDataGridColumn('data_exclusao_simples', "Data exclusão simples", 'left');
+        $column_data_opcao_simples_transformed = new TDataGridColumn('data_opcao_simples', "Data opção Simples", 'left');
+        $column_data_exclusao_simples_transformed = new TDataGridColumn('data_exclusao_simples', "Data exclusão Simples", 'left');
         $column_opcao_mei_transformed = new TDataGridColumn('opcao_mei', "MEI", 'left');
         $column_data_opcao_mei_transformed = new TDataGridColumn('data_opcao_mei', "Data MEI", 'left');
         $column_data_exclusao_mei_transformed = new TDataGridColumn('data_exclusao_mei', "Data exclusão MEI", 'left');
@@ -199,7 +199,7 @@ class SimplesList extends TPage
         $container->style = 'width: 100%';
         if(empty($param['target_container']))
         {
-            $container->add(TBreadCrumb::create(["Tabelas","Empresa com simples"]));
+            $container->add(TBreadCrumb::create(["Tabelas","Empresa com Simples"]));
         }
         $container->add($this->form);
         $container->add($panel);

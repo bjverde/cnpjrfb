@@ -57,7 +57,7 @@ class EmpresaList extends TPage
         $ente_federativo_responsavel = new TEntry('ente_federativo_responsavel');
 
 
-        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS  DO CNPJ).";
+        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
 
         $natureza_juridica->enableSearch();
         $qualificacao_responsavel->enableSearch();
@@ -106,7 +106,7 @@ class EmpresaList extends TPage
         $this->datagrid->style = 'width: 100%';
         $this->datagrid->setHeight(320);
 
-        $column_cnpj_basico = new TDataGridColumn('cnpj_basico', "CNPJ Básico:", 'left');
+        $column_cnpj_basico = new TDataGridColumn('cnpj_basico', "CNPJ Básico", 'left');
         $column_cnpj_basico->setTransformer(function($value, $object, $row)
         {
             return Transforme::formatCnpjBasico($value);

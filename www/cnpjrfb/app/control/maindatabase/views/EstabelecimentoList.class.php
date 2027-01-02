@@ -68,7 +68,7 @@ class EstabelecimentoList extends TPage
         $this->form = new BootstrapFormBuilder(self::$formName);
 
         // define the form title
-        $this->form->setFormTitle("Estabelicimento");
+        $this->form->setFormTitle("Estabelecimento");
 
 
         $cnpj_basico = new TEntry('cnpj_basico');
@@ -127,8 +127,8 @@ class EstabelecimentoList extends TPage
         $data_inicio_atividade->setDatabaseMask('yyyy-mm-dd hh:ii');
 
         $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
-        $cnpj_dv->placeholder = "DÍGITO VERIFICADOR DO NÚMERO DE INSCRIÇÃO NO CNPJ (DOIS  ÚLTIMOS DÍGITOS DO CNPJ).";
-        $cnpj_ordem->placeholder = "NÚMERO DO ESTABELECIMENTO DE INSCRIÇÃO NO CNPJ (DO  NONO ATÉ O DÉCIMO SEGUNDO DÍGITO DO CNPJ)";
+        $cnpj_dv->placeholder = "DÍGITO VERIFICADOR DO NÚMERO DE INSCRIÇÃO NO CNPJ (DOIS ÚLTIMOS DÍGITOS DO CNPJ).";
+        $cnpj_ordem->placeholder = "NÚMERO DO ESTABELECIMENTO DE INSCRIÇÃO NO CNPJ (DO NONO ATÉ O DÉCIMO SEGUNDO DÍGITO DO CNPJ).";
 
         $uf->setMaxLength(45);
         $fax->setMaxLength(45);
@@ -163,30 +163,30 @@ class EstabelecimentoList extends TPage
         $row2  = $this->form->addFields([new TLabel("Matriz/Filial:", null, '14px', null)],[$identificador_matriz_filial]
                                        ,[new TLabel("Nome fantasia:", null, '14px', null)],[$nome_fantasia]);
         $row3  = $this->form->addFields([new TLabel("Situação cadastral:", null, '14px', null)],[$situacao_cadastral]
-                                       ,[new TLabel("Data situacao cadastral:", null, '14px', null)],[$data_situacao_cadastral]);
+                                       ,[new TLabel("Data situação cadastral:", null, '14px', null)],[$data_situacao_cadastral]);
         $row4  = $this->form->addFields([new TLabel("Motivo situação cadastral:", null, '14px', null)],[$motivo_situacao_cadastral]
                                        ,[new TLabel("Nome cidade exterior:", null, '14px', null)],[$nome_cidade_exterior]);
-        $row5  = $this->form->addFields([new TLabel("Pais:", null, '14px', null)],[$pais]
-                                       ,[new TLabel("Data inicio atividade:", null, '14px', null)],[$data_inicio_atividade]);
-        $row6  = $this->form->addFields([new TLabel("Cnae fiscal principal:", null, '14px', null)],[$cnae_fiscal_principal]
-                                       ,[new TLabel("Cnae fiscal secundaria:", null, '14px', null)],[$cnae_fiscal_secundaria]);
+        $row5  = $this->form->addFields([new TLabel("País:", null, '14px', null)],[$pais]
+                                       ,[new TLabel("Data início atividade:", null, '14px', null)],[$data_inicio_atividade]);
+        $row6  = $this->form->addFields([new TLabel("CNAE fiscal principal:", null, '14px', null)],[$cnae_fiscal_principal]
+                                       ,[new TLabel("CNAE fiscal secundária:", null, '14px', null)],[$cnae_fiscal_secundaria]);
         $row7  = $this->form->addContent([new TFormSeparator("Endereço", '#333', '18', '#eee')]);
         $row8  = $this->form->addFields([new TLabel("Tipo logradouro:", null, '14px', null)],[$tipo_logradouro]
                                        ,[new TLabel("Logradouro:", null, '14px', null)],[$logradouro]);
         $row9  = $this->form->addFields([new TLabel("Número:", null, '14px', null)],[$numero]
                                        ,[new TLabel("Complemento:", null, '14px', null)],[$complemento]);
         $row10 = $this->form->addFields([new TLabel("Bairro:", null, '14px', null)],[$bairro]
-                                       ,[new TLabel("Cep:", null, '14px', null)],[$cep]);
-        $row11 = $this->form->addFields([new TLabel("Uf:", null, '14px', null)],[$uf]
-                                       ,[new TLabel("Municipio:", null, '14px', null)],[$municipio]);
-        $row12 = $this->form->addFields([new TLabel("Ddd 1:", null, '14px', null)],[$ddd_1]
+                                       ,[new TLabel("CEP:", null, '14px', null)],[$cep]);
+        $row11 = $this->form->addFields([new TLabel("UF:", null, '14px', null)],[$uf]
+                                       ,[new TLabel("Município:", null, '14px', null)],[$municipio]);
+        $row12 = $this->form->addFields([new TLabel("DDD 1:", null, '14px', null)],[$ddd_1]
                                        ,[new TLabel("Telefone 1:", null, '14px', null)],[$telefone_1]);
-        $row13 = $this->form->addFields([new TLabel("Ddd 2:", null, '14px', null)],[$ddd_2]
+        $row13 = $this->form->addFields([new TLabel("DDD 2:", null, '14px', null)],[$ddd_2]
                                        ,[new TLabel("Telefone 2:", null, '14px', null)],[$telefone_2]);
-        $row14 = $this->form->addFields([new TLabel("Ddd fax:", null, '14px', null)],[$ddd_fax]
+        $row14 = $this->form->addFields([new TLabel("DDD fax:", null, '14px', null)],[$ddd_fax]
                                        ,[new TLabel("Fax:", null, '14px', null)],[$fax]);
-        $row15 = $this->form->addFields([new TLabel("Correio eletronico:", null, '14px', null)],[$correio_eletronico]
-                                       ,[new TLabel("Situacao especial:", null, '14px', null)],[$situacao_especial]);
+        $row15 = $this->form->addFields([new TLabel("Correio eletrônico:", null, '14px', null)],[$correio_eletronico]
+                                       ,[new TLabel("Situação especial:", null, '14px', null)],[$situacao_especial]);
         $row16 = $this->form->addFields([new TLabel("Data situação especial:", null, '14px', null)],[$data_situacao_especial],[],[]);
 
         // keep the form filled during navigation with session data
@@ -224,11 +224,11 @@ class EstabelecimentoList extends TPage
         $column_nome_fantasia = new TDataGridColumn('nome_fantasia', "Nome fantasia", 'left');
         $column_situacao_cadastral = new TDataGridColumn('situacao_cadastral', "Situação cadastral", 'left');
         $column_data_situacao_cadastral_transformed = new TDataGridColumn('data_situacao_cadastral', "Data situação cadastral", 'left');
-        $column_data_inicio_atividade_transformed = new TDataGridColumn('data_inicio_atividade', "Data inicio atividade", 'left');
+        $column_data_inicio_atividade_transformed = new TDataGridColumn('data_inicio_atividade', "Data início atividade", 'left');
         $column_cnae_fiscal_principal = new TDataGridColumn('cnae_fiscal_principal', "CNAE principal", 'left');
-        $column_uf = new TDataGridColumn('uf', "Uf", 'left');
-        $column_municipio = new TDataGridColumn('fk_municipio->descricao', "Municipio", 'left');
-        $column_situacao_especial = new TDataGridColumn('situacao_especial', "Situacao especial", 'left');
+        $column_uf = new TDataGridColumn('uf', "UF", 'left');
+        $column_municipio = new TDataGridColumn('fk_municipio->descricao', "Município", 'left');
+        $column_situacao_especial = new TDataGridColumn('situacao_especial', "Situação especial", 'left');
         $column_data_situacao_especial_transformed = new TDataGridColumn('data_situacao_especial', "Data situação especial", 'left');
 
         $column_identificador_matriz_filial->setTransformer(function($value, $object, $row) 
@@ -320,7 +320,7 @@ class EstabelecimentoList extends TPage
         $container->style = 'width: 100%';
         if(empty($param['target_container']))
         {
-            $container->add(TBreadCrumb::create(["Tabelas","Estabelicimento"]));
+            $container->add(TBreadCrumb::create(["Tabelas","Estabelecimento"]));
         }
         $container->add($this->form);
         $container->add($panel);

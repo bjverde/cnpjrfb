@@ -75,7 +75,7 @@ class SociosList extends TPage
         $data_entrada_sociedade->setMask('dd/mm/yyyy');
         $data_entrada_sociedade->setDatabaseMask('yyyy-mm-dd');
 
-        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS  DO CNPJ).";
+        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
 
         $pais->enableSearch();
         $qualificacao_socio->enableSearch();
@@ -93,12 +93,12 @@ class SociosList extends TPage
         $row3 = $this->form->addFields([new TLabel("Nome / Razão social:", null, '14px', null)],[$nome_socio_razao_social]);
         $row4 = $this->form->addFields([$tipo_cpf_cnpj_socio],[$cpf_cnpj_socio],[new TLabel("Tipo sócio:", null, '14px', null)],[$identificador_socio]);
         $row5 = $this->form->addFields([new TLabel("Qualificação:", null, '14px', null)],[$qualificacao_socio]);
-        $row6 = $this->form->addFields([new TLabel("Data entrada sociedade:", null, '14px', null)],[$data_entrada_sociedade],[new TLabel("Pais:", null, '14px', null)],[$pais]);
-        $row7 = $this->form->addFields([new TLabel("Faixa etaria:", null, '14px', null)],[$faixa_etaria]);
+        $row6 = $this->form->addFields([new TLabel("Data entrada sociedade:", null, '14px', null)],[$data_entrada_sociedade],[new TLabel("País:", null, '14px', null)],[$pais]);
+        $row7 = $this->form->addFields([new TLabel("Faixa etária:", null, '14px', null)],[$faixa_etaria]);
         $row8 = $this->form->addContent([new TFormSeparator("Representante Legal", '#333', '18', '#eee')]);
-        $row9 = $this->form->addFields([new TLabel("CPF / CNPJ", null, '14px', null)],[$representante_legal]);
-        $row10 = $this->form->addFields([new TLabel("Nome", null, '14px', null)],[$nome_do_representante]);
-        $row11 = $this->form->addFields([new TLabel("Qualificacao", null, '14px', null)],[$qualificacao_representante_legal]);
+        $row9 = $this->form->addFields([new TLabel("CPF:", null, '14px', null)],[$representante_legal]);
+        $row10 = $this->form->addFields([new TLabel("Nome:", null, '14px', null)],[$nome_do_representante]);
+        $row11 = $this->form->addFields([new TLabel("Qualificação:", null, '14px', null)],[$qualificacao_representante_legal]);
 
         // keep the form filled during navigation with session data
         $this->form->setData( TSession::getValue(__CLASS__.'_filter_data') );
@@ -128,10 +128,10 @@ class SociosList extends TPage
         {
             return Transforme::formatCnpjBasico($value);
         });
-        $column_identificador_socio_transformed = new TDataGridColumn('identificador_socio', "Tip Sócio", 'left');
-        $column_nome_socio_razao_social = new TDataGridColumn('nome_socio_razao_social', "Nome socio razao social", 'left');
+        $column_identificador_socio_transformed = new TDataGridColumn('identificador_socio', "Tipo sócio", 'left');
+        $column_nome_socio_razao_social = new TDataGridColumn('nome_socio_razao_social', "Nome sócio / razão social", 'left');
         $column_cpf_cnpj_socio = new TDataGridColumn('cpf_cnpj_socio', "CPF/CNPJ", 'left');
-        $column_qualificacao_socio = new TDataGridColumn('qualificacao_socio', "Qualificacao socio", 'left');
+        $column_qualificacao_socio = new TDataGridColumn('qualificacao_socio', "Qualificação sócio", 'left');
         $column_data_entrada_sociedade_transformed = new TDataGridColumn('data_entrada_sociedade', "Data entrada sociedade", 'left');
 
         $column_identificador_socio_transformed->setTransformer(function($value, $object, $row)
@@ -163,7 +163,7 @@ class SociosList extends TPage
         $action_onFindSocios = new TDataGridAction(array('SociosList', 'onFindSocios'));
         $action_onFindSocios->setUseButton(TRUE);
         $action_onFindSocios->setButtonClass('btn btn-default');
-        $action_onFindSocios->setLabel("Buscar outros Socios");
+        $action_onFindSocios->setLabel("Buscar outros sócios");
         $action_onFindSocios->setImage('fas:users #F44336');
         $action_onFindSocios->setField(self::$primaryKey);
 
@@ -196,7 +196,7 @@ class SociosList extends TPage
         $container->style = 'width: 100%';
         if(empty($param['target_container']))
         {
-            $container->add(TBreadCrumb::create(["Tabelas","Socios Empresas"]));
+            $container->add(TBreadCrumb::create(["Tabelas","Sócios Empresas"]));
         }
         $container->add($this->form);
         $container->add($panel);
