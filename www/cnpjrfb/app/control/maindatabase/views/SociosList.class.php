@@ -50,9 +50,16 @@ class SociosList extends TPage
         $this->form->setFormTitle("Sócio da Empresa");
         $this->limit = 20;
 
-        $cnpj_basico = new TNumeric('cnpj_basico', '0', ',', '' );
+        $cnpj_basico = new TEntry('cnpj_basico');
+        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
+        $cnpj_basico->forceUpperCase();
         $nome_socio_razao_social = new TEntry('nome_socio_razao_social');
+        $tipo_cpf_cnpj_socio = new TCombo('tipo_cpf_cnpj_socio');
+        $tipo_cpf_cnpj_socio->addItems(['F' => 'CPF', 'J' => 'CNPJ']);
+        $tipo_cpf_cnpj_socio->setChangeAction(new TAction([$this, 'onChangeTypePartner']));
+        $tipo_cpf_cnpj_socio->setValue(empty($param['tipo_cpf_cnpj_socio']) ? 'F' : $param['tipo_cpf_cnpj_socio']);
         $cpf_cnpj_socio = new TEntry('cpf_cnpj_socio');
+        $cpf_cnpj_socio->setMask(empty($param['tipo_cpf_cnpj_socio']) || $param['tipo_cpf_cnpj_socio'] == 'F' ? '999.999.999-99' : 'AA.AAA.AAA/AAAA-99', TRUE);
         $identificador_socio = new TCombo('identificador_socio');
         $qualificacao_socio = new TDBCombo('qualificacao_socio', 'maindatabase', 'quals', 'codigo', '{descricao}','codigo asc'  );
         $data_entrada_sociedade = new TDate('data_entrada_sociedade');
@@ -74,8 +81,9 @@ class SociosList extends TPage
         $qualificacao_socio->enableSearch();
         $qualificacao_representante_legal->enableSearch();
 
-        $cnpj_basico->setMaxLength(8);
+        $cnpj_basico->setMaxLength(10);
         $cpf_cnpj_socio->setMaxLength(45);
+        $cpf_cnpj_socio->forceUpperCase();
         $representante_legal->setMaxLength(45);
         $nome_do_representante->setMaxLength(500);
         $nome_socio_razao_social->setMaxLength(1000);
@@ -83,7 +91,7 @@ class SociosList extends TPage
         $row1 = $this->form->addFields([new TLabel("CNPJ Básico:", null, '14px', null)],[$cnpj_basico]);
         $row2 = $this->form->addContent([new TFormSeparator("Sócio", '#333', '18', '#eee')]);
         $row3 = $this->form->addFields([new TLabel("Nome / Razão social:", null, '14px', null)],[$nome_socio_razao_social]);
-        $row4 = $this->form->addFields([new TLabel("CPF/CNPJ", null, '14px', null)],[$cpf_cnpj_socio],[new TLabel("Tipo sócio:", null, '14px', null)],[$identificador_socio]);
+        $row4 = $this->form->addFields([$tipo_cpf_cnpj_socio],[$cpf_cnpj_socio],[new TLabel("Tipo sócio:", null, '14px', null)],[$identificador_socio]);
         $row5 = $this->form->addFields([new TLabel("Qualificação:", null, '14px', null)],[$qualificacao_socio]);
         $row6 = $this->form->addFields([new TLabel("Data entrada sociedade:", null, '14px', null)],[$data_entrada_sociedade],[new TLabel("Pais:", null, '14px', null)],[$pais]);
         $row7 = $this->form->addFields([new TLabel("Faixa etaria:", null, '14px', null)],[$faixa_etaria]);
@@ -116,6 +124,10 @@ class SociosList extends TPage
         $this->datagrid->setHeight(320);
 
         $column_cnpj_basico = new TDataGridColumn('cnpj_basico', "CNPJ Básico", 'left');
+        $column_cnpj_basico->setTransformer(function($value, $object, $row)
+        {
+            return Transforme::formatCnpjBasico($value);
+        });
         $column_identificador_socio_transformed = new TDataGridColumn('identificador_socio', "Tip Sócio", 'left');
         $column_nome_socio_razao_social = new TDataGridColumn('nome_socio_razao_social', "Nome socio razao social", 'left');
         $column_cpf_cnpj_socio = new TDataGridColumn('cpf_cnpj_socio', "CPF/CNPJ", 'left');
@@ -229,6 +241,16 @@ class SociosList extends TPage
     function clear()
     {
         $this->clearFilters();
-        $this->onReload();
+        $this->onReload(['tipo_cpf_cnpj_socio' => 'F']);
+    }
+
+    public static function onChangeTypePartner($param)
+    {
+        TEntry::clearField(self::$formName, 'cpf_cnpj_socio');
+        if ($param['tipo_cpf_cnpj_socio'] == 'F') {
+            TEntry::changeMask(self::$formName, 'cpf_cnpj_socio', '999.999.999-99');
+        } else if ($param['tipo_cpf_cnpj_socio'] == 'J') {
+            TEntry::changeMask(self::$formName, 'cpf_cnpj_socio', 'AA.AAA.AAA/AAAA-99');
+        }
     }
 }

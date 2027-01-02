@@ -143,7 +143,7 @@ class GeraGrafoController
             $argumentos = array('cnpj', $cnpj);
         }else{
             $nome_socio = self::validaNomeSocio($nome_socio);
-            $cpf_cnpj_socio = StringHelper::limpaCnpjCpf(self::getParam($param, 'cnpj_cpf_socio'));
+            $cpf_cnpj_socio = StringHelper::limpaCnpjNovo(self::getParam($param, 'cnpj_cpf_socio'));
             if( $cpf_cnpj_socio === '' || strlen($cpf_cnpj_socio) > 14 ){
                 throw new InvalidArgumentException('CPF/CNPJ do sócio inválido.');
             }
@@ -257,13 +257,13 @@ class GeraGrafoController
 
 
     /**
-     * Aceita o CNPJ com ou sem máscara e devolve só os 14 dígitos.
+     * Aceita o CNPJ (numérico ou alfanumérico) com ou sem máscara e devolve os 14 caracteres em maiúsculas.
      */
     public static function validaCnpj($cnpj)
     {
-        $cnpj = StringHelper::limpaCnpjCpf((string) $cnpj);
-        if( !preg_match('/^\d{14}$/', $cnpj) ){
-            throw new InvalidArgumentException('CNPJ inválido. Informe os 14 dígitos.');
+        $cnpj = StringHelper::limpaCnpjNovo((string) $cnpj);
+        if( !preg_match('/^[A-Z0-9]{12}\d{2}$/', $cnpj) ){
+            throw new InvalidArgumentException('CNPJ inválido. Informe os 14 caracteres (12 alfanuméricos e 2 dígitos verificadores numéricos).');
         }
         return $cnpj;
     }

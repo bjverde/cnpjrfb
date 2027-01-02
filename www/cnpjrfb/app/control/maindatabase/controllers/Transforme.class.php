@@ -73,4 +73,20 @@ class Transforme
     {
         return  self::date($value);
     }
+
+    /**
+     * Formata o CNPJ básico (8 caracteres, numérico ou alfanumérico) como XX.XXX.XXX.
+     * Caso o valor não tenha 8 caracteres alfanuméricos, devolve o valor original.
+     */
+    public static function formatCnpjBasico($value)
+    {
+        if (empty($value)) {
+            return $value;
+        }
+        $limpo = StringHelper::limpaCnpjNovo((string) $value);
+        if (strlen($limpo) === 8) {
+            return substr($limpo, 0, 2).'.'.substr($limpo, 2, 3).'.'.substr($limpo, 5, 3);
+        }
+        return $value;
+    }
 }

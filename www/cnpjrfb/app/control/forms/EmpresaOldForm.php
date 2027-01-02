@@ -42,7 +42,8 @@ class EmpresaOldForm extends TPage
         $cnpjLabel = 'CNPJ';
         $formDinCnpjField = new TFormDinCnpjField('cnpj',$cnpjLabel,false,true);
         $cnpj = $formDinCnpjField->getAdiantiObj();
-        $cnpj->setMask('99.999.999/9999-99',true);
+        $cnpj->setMask('AA.AAA.AAA/AAAA-99',true);
+        $cnpj->forceUpperCase();
        
         $frm->addGroupField('textoExato','Busca exata');
         $frm->addHtmlField('msgTextoExato','Os campos abaixo fazem a pesquisa exata oferecem uma performasse melhor no resultado da busca');

@@ -107,11 +107,9 @@ class SocioViewForm extends TPage
         $grid = new BootstrapDatagridWrapper(new TDataGrid);
         $grid->width = '100%';
         $cnpj = new TDataGridColumn('cnpj_basico','CNPJ Básico','left');
-        /*
         $cnpj->setTransformer(function ($value) {
-            return StringHelper::formatCnpjCpf($value);
+            return Transforme::formatCnpjBasico($value);
         });
-        */
         $grid->addColumn( $cnpj );
         //$grid->addColumn( new TDataGridColumn('razao_social','Razão Social','left') );
         //$grid->addColumn( new TDataGridColumn('nome_fantasia','Nome Fantasia','left') );

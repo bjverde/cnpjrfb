@@ -48,6 +48,8 @@ class SimplesList extends TPage
 
 
         $cnpj_basico = new TEntry('cnpj_basico');
+        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
+        $cnpj_basico->forceUpperCase();
         $opcao_pelo_simples = new TRadioGroup('opcao_pelo_simples');
         $data_opcao_simples = new TDate('data_opcao_simples');
         $data_exclusao_simples = new TDate('data_exclusao_simples');
@@ -56,7 +58,7 @@ class SimplesList extends TPage
         $data_exclusao_mei = new TDate('data_exclusao_mei');
 
 
-        $cnpj_basico->setMaxLength(8);
+        $cnpj_basico->setMaxLength(10);
 
         $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS DO CNPJ).";
 
@@ -115,6 +117,10 @@ class SimplesList extends TPage
         $this->datagrid->setHeight(320);
 
         $column_cnpj_basico = new TDataGridColumn('cnpj_basico', "CNPJ Básico", 'left');
+        $column_cnpj_basico->setTransformer(function($value, $object, $row)
+        {
+            return Transforme::formatCnpjBasico($value);
+        });
         $column_opcao_pelo_simples_transformed = new TDataGridColumn('opcao_pelo_simples', "Simples", 'left');
         $column_data_opcao_simples_transformed = new TDataGridColumn('data_opcao_simples', "Data opção simples", 'left');
         $column_data_exclusao_simples_transformed = new TDataGridColumn('data_exclusao_simples', "Data exclusão simples", 'left');

@@ -46,7 +46,9 @@ class EmpresaList extends TPage
         $this->form->setFormTitle("Empresa");
         $this->limit = 20;
 
-        $cnpj_basico = new TNumeric('cnpj_basico', '0', ',', '' );
+        $cnpj_basico = new TEntry('cnpj_basico');
+        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
+        $cnpj_basico->forceUpperCase();
         $razao_social = new TEntry('razao_social');
         $natureza_juridica = new TDBCombo('natureza_juridica', 'maindatabase', 'natju', 'codigo', '{descricao}','descricao asc'  );
         $qualificacao_responsavel = new TDBCombo('qualificacao_responsavel', 'maindatabase', 'quals', 'codigo', '{descricao}','descricao asc'  );
@@ -60,7 +62,7 @@ class EmpresaList extends TPage
         $natureza_juridica->enableSearch();
         $qualificacao_responsavel->enableSearch();
 
-        $cnpj_basico->setMaxLength(8);
+        $cnpj_basico->setMaxLength(10);
         $razao_social->setMaxLength(1000);
         $ente_federativo_responsavel->setMaxLength(45);
         $porte_empresa->addItems(TipoPorteEmpresa::getList());
@@ -105,6 +107,10 @@ class EmpresaList extends TPage
         $this->datagrid->setHeight(320);
 
         $column_cnpj_basico = new TDataGridColumn('cnpj_basico', "CNPJ Básico:", 'left');
+        $column_cnpj_basico->setTransformer(function($value, $object, $row)
+        {
+            return Transforme::formatCnpjBasico($value);
+        });
         $column_razao_social = new TDataGridColumn('razao_social', "Razão social", 'left');
         $column_natureza_juridica = new TDataGridColumn('fk_natureza_juridica->descricao', "Natureza jurídica", 'left');
         $column_qualificacao_responsavel = new TDataGridColumn('fk_qualificacao_responsavel->descricao', "Qualificação responsável", 'left');

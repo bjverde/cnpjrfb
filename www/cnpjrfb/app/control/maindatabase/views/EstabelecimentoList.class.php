@@ -71,9 +71,14 @@ class EstabelecimentoList extends TPage
         $this->form->setFormTitle("Estabelicimento");
 
 
-        $cnpj_basico = new TNumeric('cnpj_basico', '0', ',', '' );
-        $cnpj_ordem = new TNumeric('cnpj_ordem', '0', ',', '' );
-        $cnpj_dv = new TNumeric('cnpj_dv', '0', ',', '' );
+        $cnpj_basico = new TEntry('cnpj_basico');
+        $cnpj_basico->setMask('AA.AAA.AAA', TRUE);
+        $cnpj_basico->forceUpperCase();
+        $cnpj_ordem = new TEntry('cnpj_ordem');
+        $cnpj_ordem->setMask('AAAA', TRUE);
+        $cnpj_ordem->forceUpperCase();
+        $cnpj_dv = new TEntry('cnpj_dv');
+        $cnpj_dv->setMask('99', TRUE);
         $identificador_matriz_filial = new TCombo('identificador_matriz_filial');
         $nome_fantasia = new TEntry('nome_fantasia');
         $situacao_cadastral = new TCombo('situacao_cadastral');
