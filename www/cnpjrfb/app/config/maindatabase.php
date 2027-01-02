@@ -10,8 +10,25 @@
  * System cnpjrfb created in: 2021-11-19 22:41:06
  */
 
+
+//O PHP está configurado para usar as configurações do
+//CNPJ-full (Python). Se desejar configurar o banco diretamente
+//Descomente o primeiro bloco e comente o segundo.
+
 //Veja como configurar conforme o Banco de Dados
 //https://www.adianti.com.br/framework-quickstart
+/*
+return [
+     "host" => ""
+    ,"port" => ""
+    ,"name" => "app/database/cnpjrfb.db"
+    ,"user" => ""
+    ,"pass" => ""
+    ,"type" => "sqlite"
+    ,"prep" => "1"
+    ,"slog" => "SystemSqlLogService"
+];
+*/
 
 // Conexão lida do .env do CNPJ-full (Python). A pasta do CNPJ-full é informada
 // em app/config/application.php > 'cnpj_full' > 'path'. Veja docs/arquitetura.md
