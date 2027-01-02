@@ -26,7 +26,7 @@ Quando receber o comando para fechar a versão:
 
 1. Confira as issues do milestone. Se alguma estiver aberta, pergunte se ela passa
    para a próxima versão.
-2. Em um só commit, mude o número em `app/pubspec.yaml` e, nos dois changelogs,
+2. Em um só commit, mude o número em `www\cnpjrfb\app\config\application.php` na vairavel `system_version` e, nos dois changelogs,
    troque "Não lançado" pelo número e pela data, deixando uma seção "Não lançado"
    vazia acima.
 3. Use no título do commit exatamente `🚀  v x.y.z`, com dois espaços depois do
