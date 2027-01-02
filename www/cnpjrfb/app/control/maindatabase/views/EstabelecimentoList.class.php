@@ -142,7 +142,7 @@ class EstabelecimentoList extends TPage
         $cnpj_ordem->setMaxLength(4);
         $telefone_2->setMaxLength(45);
         $telefone_1->setMaxLength(45);
-        $cnpj_basico->setMaxLength(8);
+        $cnpj_basico->setMaxLength(10);
         $complemento->setMaxLength(100);
         $logradouro->setMaxLength(1000);
         $nome_fantasia->setMaxLength(1000);
