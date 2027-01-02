@@ -27,13 +27,18 @@ class SociosList extends TPage
         $this->setActiveRecord('socios'); // define the Active Record
         $this->addFilterField('cnpj_basico', '=', 'cnpj_basico'); //campo, operador, campo do form
         $this->addFilterField('nome_socio_razao_social', 'like', 'nome_socio_razao_social'); //campo, operador, campo do form
-        $this->addFilterField('cpf_cnpj_socio', 'like', 'cpf_cnpj_socio'); //campo, operador, campo do form
+        $normalizaCpfCnpj = function ($value) {
+            // Remove pontuação e espaços mantendo *, letras (CNPJ alfanumérico) e números.
+            // Permite buscar por ***.123.456-**, ***123456**, 123456 ou AA.AAA.AAA/AAAA-99.
+            return preg_replace('/[^A-Z0-9*]/', '', StringHelper::strtoupper_utf8(trim((string) $value)));
+        };
+        $this->addFilterField('cpf_cnpj_socio', 'like', 'cpf_cnpj_socio', $normalizaCpfCnpj); //campo, operador, campo do form
         $this->addFilterField('identificador_socio', '=', 'identificador_socio'); //campo, operador, campo do form
         $this->addFilterField('qualificacao_socio', '=', 'qualificacao_socio'); //campo, operador, campo do form
         $this->addFilterField('data_entrada_sociedade', '=', 'data_entrada_sociedade'); //campo, operador, campo do form
         $this->addFilterField('pais', '=', 'pais'); //campo, operador, campo do form
         $this->addFilterField('faixa_etaria', '=', 'faixa_etaria'); //campo, operador, campo do form
-        $this->addFilterField('representante_legal', 'like', 'representante_legal'); //campo, operador, campo do form
+        $this->addFilterField('representante_legal', 'like', 'representante_legal', $normalizaCpfCnpj); //campo, operador, campo do form
         $this->addFilterField('nome_do_representante', 'like', 'nome_do_representante'); //campo, operador, campo do form
         $this->addFilterField('qualificacao_representante_legal', '=', 'qualificacao_representante_legal'); //campo, operador, campo do form
         //$this->setDefaultOrder('cnpj_basico', 'asc'); // define the default order        
@@ -57,7 +62,7 @@ class SociosList extends TPage
         $tipo_cpf_cnpj_socio->setChangeAction(new TAction([$this, 'onChangeTypePartner']));
         $tipo_cpf_cnpj_socio->setValue(empty($param['tipo_cpf_cnpj_socio']) ? 'F' : $param['tipo_cpf_cnpj_socio']);
         $cpf_cnpj_socio = new TEntry('cpf_cnpj_socio');
-        $cpf_cnpj_socio->placeholder = "Ex.: ***901775** ou 901775";
+        $cpf_cnpj_socio->placeholder = "Ex.: ***.123.456-**, ***123456** ou 123456";
         if (!empty($param['tipo_cpf_cnpj_socio']) && $param['tipo_cpf_cnpj_socio'] == 'J') {
             $cpf_cnpj_socio->setMask('AA.AAA.AAA/AAAA-99', TRUE);
         }
@@ -67,7 +72,7 @@ class SociosList extends TPage
         $pais = new TDBCombo('pais', 'maindatabase', 'pais', 'codigo', '{descricao}','codigo asc'  );
         $faixa_etaria = new TCombo('faixa_etaria');
         $representante_legal = new TEntry('representante_legal');
-        $representante_legal->placeholder = "Ex.: ***583594** ou 583594";
+        $representante_legal->placeholder = "Ex.: ***.123.456-**, ***123456** ou 123456";
         $nome_do_representante = new TEntry('nome_do_representante');
         $qualificacao_representante_legal = new TDBCombo('qualificacao_representante_legal', 'maindatabase', 'quals', 'codigo', '{descricao}','descricao asc'  );
 
