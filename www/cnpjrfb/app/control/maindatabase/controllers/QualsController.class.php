@@ -69,7 +69,7 @@ class QualsController
      * @param string $repositoryName - 02: nome de classe
      * @return array Adianti
      */
-    public function selectByTCriteria( TCriteria $criteria=null)
+    public function selectByTCriteria( ?TCriteria $criteria = null)
     {
         $result = $this->dao->selectByTCriteria($criteria);
         return $result;
@@ -81,7 +81,7 @@ class QualsController
      * @param string $repositoryName - 02: nome de classe
      * @return array Adianti
      */
-    public function selectByTCriteriaCount( TCriteria $criteria=null)
+    public function selectByTCriteriaCount( ?TCriteria $criteria = null)
     {
         $result = $this->dao->selectByTCriteriaCount($criteria);
         return $result;

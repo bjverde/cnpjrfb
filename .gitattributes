@@ -1,0 +1,43 @@
+# Defina o comportamento padrão, caso as pessoas não tenham configurado o core.autocrlf.
+# https://docs.github.com/pt/free-pro-team@latest/github/using-git/configuring-git-to-handle-line-endings
+* text=auto eol=lf
+
+# Arquivos de texto web, PHP e configuração (sempre normalizados para LF).
+*.php       text eol=lf
+*.htm       text eol=lf
+*.html      text eol=lf
+*.css       text eol=lf
+*.js        text eol=lf
+*.json      text eol=lf
+*.sql       text eol=lf
+*.xml       text eol=lf
+*.ini       text eol=lf
+*.md        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+.htaccess   text eol=lf
+
+# Scripts (LF para shell Unix, CRLF para scripts Windows).
+*.sh        text eol=lf
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf
+
+# Arquivos binários que não devem ser modificados.
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.webp      binary
+*.pdf       binary
+*.zip       binary
+*.gz        binary
+*.db        binary
+*.sqlite    binary
+*.sqlite3   binary
+*.ttf       binary
+*.woff      binary
+*.woff2     binary
+*.eot       binary
+*.otf       binary

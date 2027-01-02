@@ -27,13 +27,18 @@ class SociosList extends TPage
         $this->setActiveRecord('socios'); // define the Active Record
         $this->addFilterField('cnpj_basico', '=', 'cnpj_basico'); //campo, operador, campo do form
         $this->addFilterField('nome_socio_razao_social', 'like', 'nome_socio_razao_social'); //campo, operador, campo do form
-        $this->addFilterField('cpf_cnpj_socio', 'like', 'cpf_cnpj_socio'); //campo, operador, campo do form
+        $normalizaCpfCnpj = function ($value) {
+            // Remove pontuação e espaços mantendo *, letras (CNPJ alfanumérico) e números.
+            // Permite buscar por ***.123.456-**, ***123456**, 123456 ou AA.AAA.AAA/AAAA-99.
+            return preg_replace('/[^A-Z0-9*]/', '', StringHelper::strtoupper_utf8(trim((string) $value)));
+        };
+        $this->addFilterField('cpf_cnpj_socio', 'like', 'cpf_cnpj_socio', $normalizaCpfCnpj); //campo, operador, campo do form
         $this->addFilterField('identificador_socio', '=', 'identificador_socio'); //campo, operador, campo do form
         $this->addFilterField('qualificacao_socio', '=', 'qualificacao_socio'); //campo, operador, campo do form
         $this->addFilterField('data_entrada_sociedade', '=', 'data_entrada_sociedade'); //campo, operador, campo do form
         $this->addFilterField('pais', '=', 'pais'); //campo, operador, campo do form
         $this->addFilterField('faixa_etaria', '=', 'faixa_etaria'); //campo, operador, campo do form
-        $this->addFilterField('representante_legal', '=', 'representante_legal'); //campo, operador, campo do form
+        $this->addFilterField('representante_legal', 'like', 'representante_legal', $normalizaCpfCnpj); //campo, operador, campo do form
         $this->addFilterField('nome_do_representante', 'like', 'nome_do_representante'); //campo, operador, campo do form
         $this->addFilterField('qualificacao_representante_legal', '=', 'qualificacao_representante_legal'); //campo, operador, campo do form
         //$this->setDefaultOrder('cnpj_basico', 'asc'); // define the default order        
@@ -50,15 +55,24 @@ class SociosList extends TPage
         $this->form->setFormTitle("Sócio da Empresa");
         $this->limit = 20;
 
-        $cnpj_basico = new TNumeric('cnpj_basico', '0', ',', '' );
+        $cnpj_basico = Transforme::getCNPJBasico();
         $nome_socio_razao_social = new TEntry('nome_socio_razao_social');
+        $tipo_cpf_cnpj_socio = new TCombo('tipo_cpf_cnpj_socio');
+        $tipo_cpf_cnpj_socio->addItems(['F' => 'CPF', 'J' => 'CNPJ']);
+        $tipo_cpf_cnpj_socio->setChangeAction(new TAction([$this, 'onChangeTypePartner']));
+        $tipo_cpf_cnpj_socio->setValue(empty($param['tipo_cpf_cnpj_socio']) ? 'F' : $param['tipo_cpf_cnpj_socio']);
         $cpf_cnpj_socio = new TEntry('cpf_cnpj_socio');
+        $cpf_cnpj_socio->placeholder = "Ex.: ***.123.456-**, ***123456** ou 123456";
+        if (!empty($param['tipo_cpf_cnpj_socio']) && $param['tipo_cpf_cnpj_socio'] == 'J') {
+            $cpf_cnpj_socio->setMask('AA.AAA.AAA/AAAA-99', TRUE);
+        }
         $identificador_socio = new TCombo('identificador_socio');
         $qualificacao_socio = new TDBCombo('qualificacao_socio', 'maindatabase', 'quals', 'codigo', '{descricao}','codigo asc'  );
         $data_entrada_sociedade = new TDate('data_entrada_sociedade');
         $pais = new TDBCombo('pais', 'maindatabase', 'pais', 'codigo', '{descricao}','codigo asc'  );
         $faixa_etaria = new TCombo('faixa_etaria');
         $representante_legal = new TEntry('representante_legal');
+        $representante_legal->placeholder = "Ex.: ***.123.456-**, ***123456** ou 123456";
         $nome_do_representante = new TEntry('nome_do_representante');
         $qualificacao_representante_legal = new TDBCombo('qualificacao_representante_legal', 'maindatabase', 'quals', 'codigo', '{descricao}','descricao asc'  );
 
@@ -68,14 +82,12 @@ class SociosList extends TPage
         $data_entrada_sociedade->setMask('dd/mm/yyyy');
         $data_entrada_sociedade->setDatabaseMask('yyyy-mm-dd');
 
-        $cnpj_basico->placeholder = "NÚMERO BASE DE INSCRIÇÃO NO CNPJ (OITO PRIMEIROS DÍGITOS  DO CNPJ).";
-
         $pais->enableSearch();
         $qualificacao_socio->enableSearch();
         $qualificacao_representante_legal->enableSearch();
 
-        $cnpj_basico->setMaxLength(8);
         $cpf_cnpj_socio->setMaxLength(45);
+        $cpf_cnpj_socio->forceUpperCase();
         $representante_legal->setMaxLength(45);
         $nome_do_representante->setMaxLength(500);
         $nome_socio_razao_social->setMaxLength(1000);
@@ -83,14 +95,14 @@ class SociosList extends TPage
         $row1 = $this->form->addFields([new TLabel("CNPJ Básico:", null, '14px', null)],[$cnpj_basico]);
         $row2 = $this->form->addContent([new TFormSeparator("Sócio", '#333', '18', '#eee')]);
         $row3 = $this->form->addFields([new TLabel("Nome / Razão social:", null, '14px', null)],[$nome_socio_razao_social]);
-        $row4 = $this->form->addFields([new TLabel("CPF/CNPJ", null, '14px', null)],[$cpf_cnpj_socio],[new TLabel("Tipo sócio:", null, '14px', null)],[$identificador_socio]);
+        $row4 = $this->form->addFields([$tipo_cpf_cnpj_socio],[$cpf_cnpj_socio],[new TLabel("Tipo sócio:", null, '14px', null)],[$identificador_socio]);
         $row5 = $this->form->addFields([new TLabel("Qualificação:", null, '14px', null)],[$qualificacao_socio]);
-        $row6 = $this->form->addFields([new TLabel("Data entrada sociedade:", null, '14px', null)],[$data_entrada_sociedade],[new TLabel("Pais:", null, '14px', null)],[$pais]);
-        $row7 = $this->form->addFields([new TLabel("Faixa etaria:", null, '14px', null)],[$faixa_etaria]);
+        $row6 = $this->form->addFields([new TLabel("Data entrada sociedade:", null, '14px', null)],[$data_entrada_sociedade],[new TLabel("País:", null, '14px', null)],[$pais]);
+        $row7 = $this->form->addFields([new TLabel("Faixa etária:", null, '14px', null)],[$faixa_etaria]);
         $row8 = $this->form->addContent([new TFormSeparator("Representante Legal", '#333', '18', '#eee')]);
-        $row9 = $this->form->addFields([new TLabel("CPF / CNPJ", null, '14px', null)],[$representante_legal]);
-        $row10 = $this->form->addFields([new TLabel("Nome", null, '14px', null)],[$nome_do_representante]);
-        $row11 = $this->form->addFields([new TLabel("Qualificacao", null, '14px', null)],[$qualificacao_representante_legal]);
+        $row9 = $this->form->addFields([new TLabel("CPF:", null, '14px', null)],[$representante_legal]);
+        $row10 = $this->form->addFields([new TLabel("Nome:", null, '14px', null)],[$nome_do_representante]);
+        $row11 = $this->form->addFields([new TLabel("Qualificação:", null, '14px', null)],[$qualificacao_representante_legal]);
 
         // keep the form filled during navigation with session data
         $this->form->setData( TSession::getValue(__CLASS__.'_filter_data') );
@@ -116,10 +128,14 @@ class SociosList extends TPage
         $this->datagrid->setHeight(320);
 
         $column_cnpj_basico = new TDataGridColumn('cnpj_basico', "CNPJ Básico", 'left');
-        $column_identificador_socio_transformed = new TDataGridColumn('identificador_socio', "Tip Sócio", 'left');
-        $column_nome_socio_razao_social = new TDataGridColumn('nome_socio_razao_social', "Nome socio razao social", 'left');
+        $column_cnpj_basico->setTransformer(function($value, $object, $row)
+        {
+            return Transforme::formatCnpjBasico($value);
+        });
+        $column_identificador_socio_transformed = new TDataGridColumn('identificador_socio', "Tipo sócio", 'left');
+        $column_nome_socio_razao_social = new TDataGridColumn('nome_socio_razao_social', "Nome sócio / razão social", 'left');
         $column_cpf_cnpj_socio = new TDataGridColumn('cpf_cnpj_socio', "CPF/CNPJ", 'left');
-        $column_qualificacao_socio = new TDataGridColumn('qualificacao_socio', "Qualificacao socio", 'left');
+        $column_qualificacao_socio = new TDataGridColumn('qualificacao_socio', "Qualificação sócio", 'left');
         $column_data_entrada_sociedade_transformed = new TDataGridColumn('data_entrada_sociedade', "Data entrada sociedade", 'left');
 
         $column_identificador_socio_transformed->setTransformer(function($value, $object, $row)
@@ -151,7 +167,7 @@ class SociosList extends TPage
         $action_onFindSocios = new TDataGridAction(array('SociosList', 'onFindSocios'));
         $action_onFindSocios->setUseButton(TRUE);
         $action_onFindSocios->setButtonClass('btn btn-default');
-        $action_onFindSocios->setLabel("Buscar outros Socios");
+        $action_onFindSocios->setLabel("Buscar outros sócios");
         $action_onFindSocios->setImage('fas:users #F44336');
         $action_onFindSocios->setField(self::$primaryKey);
 
@@ -184,7 +200,7 @@ class SociosList extends TPage
         $container->style = 'width: 100%';
         if(empty($param['target_container']))
         {
-            $container->add(TBreadCrumb::create(["Tabelas","Socios Empresas"]));
+            $container->add(TBreadCrumb::create(["Tabelas","Sócios Empresas"]));
         }
         $container->add($this->form);
         $container->add($panel);
@@ -229,6 +245,17 @@ class SociosList extends TPage
     function clear()
     {
         $this->clearFilters();
-        $this->onReload();
+        $this->onReload(['tipo_cpf_cnpj_socio' => 'F']);
+    }
+
+    public static function onChangeTypePartner($param)
+    {
+        TEntry::clearField(self::$formName, 'cpf_cnpj_socio');
+        if ($param['tipo_cpf_cnpj_socio'] == 'F') {
+            // CPF na base da RFB é mascarado (ex.: ***901775**): remove máscara para permitir * e busca parcial
+            TEntry::changeMask(self::$formName, 'cpf_cnpj_socio', '');
+        } else if ($param['tipo_cpf_cnpj_socio'] == 'J') {
+            TEntry::changeMask(self::$formName, 'cpf_cnpj_socio', 'AA.AAA.AAA/AAAA-99');
+        }
     }
 }
