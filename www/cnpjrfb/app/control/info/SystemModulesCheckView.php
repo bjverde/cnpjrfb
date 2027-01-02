@@ -56,9 +56,9 @@ class SystemModulesCheckView extends TPage
             $item->development = ini_get($item->directive) == E_ALL ?
                                 '<span class="green"><b>E_ALL</b></span>' . $success:
                                 '<span class="red"><b>E_ALL</b></span>' . $warning;
-            $item->production  = ini_get($item->directive) == E_ALL - E_DEPRECATED - E_STRICT ?
-                                '<span class="green"><b>E_ALL & ~E_DEPRECATED & ~E_STRICT</b></span>' . $success:
-                                '<span class="red"><b> E_ALL & ~E_DEPRECATED & ~E_STRICT </b></span>' . $warning;
+            $item->production  = ini_get($item->directive) == E_ALL - E_DEPRECATED ?
+                                '<span class="green"><b>E_ALL & ~E_DEPRECATED</b></span>' . $success:
+                                '<span class="red"><b> E_ALL & ~E_DEPRECATED </b></span>' . $warning;
             $this->datagrid->addItem($item);
             
             $item = new stdClass;

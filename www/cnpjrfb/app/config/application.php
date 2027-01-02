@@ -5,7 +5,7 @@ return [
         'language' => 'pt',
         'application' => 'cnpjrfb',
         'title' => 'Consulta Pública de CNPJ da RFB',
-        'theme' => 'adminbs5_v7',
+        'theme' => 'adminbs5_v8',
         'debug' => '1',
         'strict_request' => '0'
     ],

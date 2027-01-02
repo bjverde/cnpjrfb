@@ -135,13 +135,13 @@ class SystemTableList extends TPage
             if ($first_row)
             {
                 // CSV headers
-                fputcsv($handler, array_keys($first_row));
-                fputcsv($handler, $first_row);
+                fputcsv($handler, array_keys($first_row), ",", "\"", "");
+                fputcsv($handler, $first_row, ",", "\"", "");
                 
                 // add other rows
                 while ($row = $result->fetch( PDO::FETCH_ASSOC ))
                 {
-                    fputcsv($handler, $row);
+                    fputcsv($handler, $row, ",", "\"", "");
                 }
                 
                 fclose($handler);

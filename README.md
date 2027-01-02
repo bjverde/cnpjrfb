@@ -28,14 +28,33 @@ Consulte o **[Sumário da documentação](docs/sumario.md)** para a visão geral
 
 ## Início rápido
 
-O sistema vem com um pequeno banco SQLite de demonstração (`www/cnpjrfb/app/database/cnpjrfb.db`), então é possível testar as telas antes de fazer a carga completa:
+O repositório versiona só o código do cnpjrfb. O Adianti Framework (`lib/`, `vendor/` e o tema), o FormDin 5 e o CNPJ-full são baixados por um comando, o `montar-projeto`, que também cria o `.env` do CNPJ-full apontando para o banco de teste (dados fictícios) e confere o ambiente no fim.
+
+Linux, Mac ou Git Bash no Windows:
 
 ```bash
 git clone https://github.com/bjverde/cnpjrfb.git
-cd cnpjrfb/www/cnpjrfb
+cd cnpjrfb
+./montar-projeto.sh --tudo
+```
+
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/bjverde/cnpjrfb.git
+cd cnpjrfb
+.\montar-projeto.ps1 -Tudo
+```
+
+Depois, instale as bibliotecas Python do CNPJ-full, se o script avisar que faltam (`python3 -m pip install -r www/cnpjrfb/app/CNPJ-full/requirements.txt`), e abra o sistema:
+
+```bash
+cd www/cnpjrfb
 php -S localhost:8080
 # abra http://localhost:8080 no navegador
 ```
+
+Sem parâmetro, o script só mostra a ajuda. Os parâmetros, o que cada um baixa e como rodar de novo para atualizar estão em [Instalação](docs/instalacao.md#2-montar-o-ambiente).
 
 Para usar a base completa da RFB:
 
@@ -45,7 +64,8 @@ Para usar a base completa da RFB:
 
 ## Requisitos
 
-* PHP 8.1 ou superior, com `pdo`, `mbstring`, `pdo_sqlite` e o driver PDO do seu banco (`pdo_mysql`, `pdo_pgsql`, `pdo_sqlsrv` ou `pdo_oci`).
+* PHP 8.4 ou superior (testado no 8.6), com `pdo`, `mbstring`, `pdo_sqlite` e o driver PDO do seu banco (`pdo_mysql`, `pdo_pgsql`, `pdo_sqlsrv` ou `pdo_oci`).
+* Git (ou, sem Git, o script baixa os arquivos em ZIP) e Python 3.13 ou superior para o CNPJ-full.
 * Um servidor web (Apache, Nginx ou o servidor embutido do PHP para testes).
 * Para a base completa, cerca de 50 GB livres em disco. Números de agosto de 2024:
     * 6,1 GB de arquivos ZIP da RFB, que podem ser apagados depois da carga;
