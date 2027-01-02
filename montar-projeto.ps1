@@ -124,6 +124,31 @@ function Show-Help {
     Write-Host '   Get-Help .\montar-projeto.ps1   Ajuda completa'
 }
 
+# No Windows PowerShell 5.1, com $ErrorActionPreference = 'Stop', qualquer texto que um programa
+# externo (git, python) escreva no stderr vira erro e encerra o script. Esta função roda o comando
+# com 'Continue' e devolve só o código de saída. -Quiet descarta toda a saída do comando.
+function Invoke-Native {
+    param(
+        [Parameter(Mandatory)]
+        [scriptblock]$Command,
+
+        [switch]$Quiet
+    )
+
+    $PreviousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($Quiet) {
+            & $Command *> $null
+        } else {
+            & $Command | Out-Host
+        }
+        return $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $PreviousPreference
+    }
+}
+
 function Read-ConfFile {
     param([Parameter(Mandatory)][string]$Path)
 
@@ -272,8 +297,8 @@ function Get-IgnoredRelativePaths {
     if (-not $GitCmd) {
         return (Get-IgnoredRelativePathsFallback -TargetDir $TargetDir -RelativePaths $RelativePaths)
     }
-    $InsideWorkTree = & git -C $TargetDir rev-parse --is-inside-work-tree 2>$null
-    if ($LASTEXITCODE -ne 0 -or $InsideWorkTree -ne 'true') {
+    $CodigoGit = Invoke-Native -Quiet { git -C $TargetDir rev-parse --is-inside-work-tree }
+    if ($CodigoGit -ne 0) {
         return (Get-IgnoredRelativePathsFallback -TargetDir $TargetDir -RelativePaths $RelativePaths)
     }
 
@@ -461,13 +486,13 @@ function Get-Repository {
         Remove-PathQuietly -Path $TempCloneDir
         if ([string]::IsNullOrWhiteSpace($GitRef)) {
             Write-Cyan "   $IconLink Clonando '$RepoUrl' (--depth 1) em área temporária..."
-            git clone --quiet --depth 1 --single-branch $RepoUrl $TempCloneDir
+            $CodigoClone = Invoke-Native { git clone --quiet --depth 1 --single-branch $RepoUrl $TempCloneDir }
         } else {
             Write-Cyan "   $IconLink Clonando '$RepoUrl' (tag $GitRef, --depth 1) em área temporária..."
-            git -c advice.detachedHead=false clone --quiet --depth 1 --branch $GitRef $RepoUrl $TempCloneDir
+            $CodigoClone = Invoke-Native { git -c advice.detachedHead=false clone --quiet --depth 1 --branch $GitRef $RepoUrl $TempCloneDir }
         }
-        if ($LASTEXITCODE -ne 0) {
-            throw "Falha ao clonar o repositório '$RepoUrl' (código $LASTEXITCODE)."
+        if ($CodigoClone -ne 0) {
+            throw "Falha ao clonar o repositório '$RepoUrl' (código $CodigoClone)."
         }
         $RepoRootDir = $TempCloneDir
         $Cleanup = $TempCloneDir
@@ -594,8 +619,8 @@ function Invoke-StepCnpjFull {
     if (Test-Path -LiteralPath (Join-Path -Path $CnpjFullDir -ChildPath '.git')) {
         if ($HasGit) {
             Write-Cyan "   $IconSync Atualizando o CNPJ-full (git pull --ff-only)..."
-            git -C $CnpjFullDir pull --ff-only --quiet
-            if ($LASTEXITCODE -ne 0) {
+            $CodigoPull = Invoke-Native { git -C $CnpjFullDir pull --ff-only --quiet }
+            if ($CodigoPull -ne 0) {
                 Write-Yellow "   $IconWarn  Não foi possível atualizar o CNPJ-full (alterações locais?). Seguindo com a versão atual."
             }
         } else {
@@ -606,9 +631,9 @@ function Invoke-StepCnpjFull {
         Write-Yellow "      Para atualizar, rode com '-Modo zip' ou troque a pasta por um 'git clone'."
     } elseif ($ModoEfetivo -eq 'clone') {
         Write-Cyan "   $IconLink Clonando 'https://github.com/bjverde/CNPJ-full.git' em '$CnpjFullDir'..."
-        git clone --quiet https://github.com/bjverde/CNPJ-full.git $CnpjFullDir
-        if ($LASTEXITCODE -ne 0) {
-            throw "Falha ao clonar o CNPJ-full (código $LASTEXITCODE)."
+        $CodigoClone = Invoke-Native { git clone --quiet https://github.com/bjverde/CNPJ-full.git $CnpjFullDir }
+        if ($CodigoClone -ne 0) {
+            throw "Falha ao clonar o CNPJ-full (código $CodigoClone)."
         }
     } else {
         $Repo = Get-Repository -Name 'CNPJ-full' -ZipUrl $ZipUrl -ModoEfetivo 'zip'
@@ -655,8 +680,8 @@ function Find-Python {
         if (-not $Cmd) {
             continue
         }
-        & $Candidate -c 'import sys; sys.exit(0 if sys.version_info >= (3, 13) else 1)' *> $null
-        if ($LASTEXITCODE -eq 0) {
+        $CodigoPython = Invoke-Native -Quiet { & $Candidate -c 'import sys; sys.exit(0 if sys.version_info >= (3, 13) else 1)' }
+        if ($CodigoPython -eq 0) {
             return $Candidate
         }
     }
@@ -734,16 +759,15 @@ function Invoke-Validation {
         if ($PythonCmd) {
             $PyVersion = & $PythonCmd -c 'import platform; print(platform.python_version())'
             Set-CheckOk "Python $PyVersion ($PythonCmd)"
-            & $PythonCmd -c 'import pandas, numpy, numexpr, networkx, dotenv, psycopg' *> $null
-            if ($LASTEXITCODE -eq 0) {
+            $CodigoImport = Invoke-Native -Quiet { & $PythonCmd -c 'import pandas, numpy, numexpr, networkx, dotenv, psycopg' }
+            if ($CodigoImport -eq 0) {
                 Set-CheckOk 'Bibliotecas do requirements.txt do CNPJ-full'
                 $SaidaTeste = Join-Path -Path $TmpDir -ChildPath 'validacao-grafo'
                 Remove-PathQuietly -Path $SaidaTeste
                 [void][System.IO.Directory]::CreateDirectory($TmpDir)
                 Push-Location -LiteralPath $CnpjFullDir
                 try {
-                    & $PythonCmd 'cnpj_full/consulta.py' 'cnpj' $CnpjTeste $SaidaTeste '--nivel' '1' '--viz' *> $null
-                    $CodigoGrafo = $LASTEXITCODE
+                    $CodigoGrafo = Invoke-Native -Quiet { & $PythonCmd 'cnpj_full/consulta.py' 'cnpj' $CnpjTeste $SaidaTeste '--nivel' '1' '--viz' }
                 } finally {
                     Pop-Location
                 }
